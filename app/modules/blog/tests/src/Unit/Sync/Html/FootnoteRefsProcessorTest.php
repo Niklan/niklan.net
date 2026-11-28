@@ -132,7 +132,7 @@ final class FootnoteRefsProcessorTest extends UnitTestCase {
    * @return \DOMNodeList<\DOMNode>
    */
   private function query(\DOMDocument $dom, string $expression): \DOMNodeList {
-    $result = (new \DOMXPath($dom))->query($expression);
+    $result = new \DOMXPath($dom)->query($expression);
     \assert($result instanceof \DOMNodeList);
 
     return $result;

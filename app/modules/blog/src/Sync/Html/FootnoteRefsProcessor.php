@@ -36,7 +36,7 @@ final readonly class FootnoteRefsProcessor implements HtmlContentProcessor {
    * @return list<\DOMElement>
    */
   private function findReferences(\DOMDocument $dom): array {
-    $nodes = (new \DOMXPath($dom))->query(
+    $nodes = new \DOMXPath($dom)->query(
       "//sup[a[contains(concat(' ', normalize-space(@class), ' '), ' footnote-ref ')]]",
     );
     if (!$nodes instanceof \DOMNodeList) {
