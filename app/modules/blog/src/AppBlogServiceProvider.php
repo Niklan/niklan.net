@@ -21,6 +21,7 @@ use Drupal\app_blog\Sync\Contract\HtmlContentProcessor;
 use Drupal\app_blog\Sync\Html\CalloutProcessor;
 use Drupal\app_blog\Sync\Html\CodeBlockProcessor;
 use Drupal\app_blog\Sync\Html\FigureProcessor;
+use Drupal\app_blog\Sync\Html\FootnoteRefsProcessor;
 use Drupal\app_blog\Sync\Html\HtmlProcessor;
 use Drupal\app_blog\Sync\Html\LinkProcessor;
 use Drupal\app_blog\Sync\Html\MediaProcessor;
@@ -103,6 +104,7 @@ final readonly class AppBlogServiceProvider implements ServiceProviderInterface 
     $autowire(CalloutProcessor::class);
     $autowire(CodeBlockProcessor::class);
     $autowire(LinkProcessor::class);
+    $autowire(FootnoteRefsProcessor::class);
 
     // HTML processor.
     $autowire(HtmlProcessor::class);
