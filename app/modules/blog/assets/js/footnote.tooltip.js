@@ -1,82 +1,154 @@
 // cspell:ignore UIDOM
 ((Drupal, once, { computePosition, offset, shift, flip, inline }) => {
 
-  const createTooltipElement = (content) => {
-    const tooltip = document.createElement('div');
-    tooltip.innerHTML = Drupal.theme.niklanFootnoteTooltipWrapper(content);
-    return tooltip.firstElementChild;
+  // A short delay filters out references the pointer only passes over. Leaving
+  // a reference hides the tooltip at once, so sweeping across several of them
+  // never stacks tooltips on top of each other.
+  const SHOW_DELAY = 220;
+  // Keep in sync with the opacity transition of .tooltip.
+  const HIDE_DURATION = 160;
+
+  // A single tooltip element is reused for every reference: the new content
+  // replaces the old one instead of creating a second layer.
+  let tooltip = null;
+  let showTimer = null;
+  let removeTimer = null;
+  let activeLink = null;
+
+  const clearShowTimer = () => {
+    clearTimeout(showTimer);
+    showTimer = null;
   };
 
-  const setupTooltipBehavior = (footnoteLink, context) => {
-    const href = footnoteLink.getAttribute('href');
-    const id = href.startsWith('#') ? href.substring(1) : href;
-    const footnoteContent = context.querySelector(`#${CSS.escape(id)}`);
+  const clearRemoveTimer = () => {
+    clearTimeout(removeTimer);
+    removeTimer = null;
+  };
 
-    if (!footnoteContent) return null;
+  const getFootnote = (link, context) => {
+    const href = link.getAttribute('href') || '';
+    if (!href.startsWith('#')) return null;
 
-    let tooltip = null;
-    let hideTimeout = null;
+    const id = `#${CSS.escape(href.substring(1))}`;
+    return document.querySelector(id) || context.querySelector(id);
+  };
 
-    const cancelScheduledHide = () => {
-      clearTimeout(hideTimeout);
-      hideTimeout = null;
-    };
+  const ensureTooltip = () => {
+    clearRemoveTimer();
+    if (tooltip) return tooltip;
 
-    const scheduleHide = () => {
-      hideTimeout = setTimeout(() => {
-        tooltip?.style.setProperty('visibility', 'hidden');
-        tooltip?.remove();
-        tooltip = null;
-      }, 300);
-    };
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = Drupal.theme.niklanFootnoteTooltipWrapper();
+    tooltip = wrapper.firstElementChild;
+    document.body.appendChild(tooltip);
 
-    const setupEventListeners = (element) => {
-      element.addEventListener('mouseenter', cancelScheduledHide);
-      element.addEventListener('mouseleave', scheduleHide);
-    };
+    return tooltip;
+  };
 
-    const updatePosition = async () => {
-      if (!tooltip) {
-        tooltip = createTooltipElement(footnoteContent);
-        document.body.appendChild(tooltip);
-        setupEventListeners(tooltip);
-      }
+  const updateContent = (footnote) => {
+    tooltip.querySelector('.tooltip__content').innerHTML = footnote.innerHTML;
+  };
 
-      try {
-        const { x, y } = await computePosition(footnoteLink, tooltip, {
-          strategy: 'absolute',
-          placement: 'top',
-          middleware: [inline(), flip({ padding: 16 }), offset(16), shift({ padding: 16 })]
-        });
+  const updatePosition = async (link) => {
+    const { x, y, placement } = await computePosition(link, tooltip, {
+      strategy: 'absolute',
+      placement: 'top',
+      middleware: [inline(), flip({ padding: 16 }), offset(16), shift({ padding: 16 })],
+    });
 
-        Object.assign(tooltip.style, {
-          left: `${x}px`,
-          top: `${y}px`,
-          visibility: 'visible'
-        });
-      } catch (error) {
-        console.error('Tooltip positioning failed:', error);
-      }
-    };
+    Object.assign(tooltip.style, {
+      left: `${x}px`,
+      top: `${y}px`,
+    });
 
-    const handleLinkEnter = () => {
-      cancelScheduledHide();
-      updatePosition();
-    };
+    // The scale animation grows from the reference, hence the origin has to
+    // follow the reference position and the side the tooltip ends up on.
+    const anchor = link.getBoundingClientRect();
+    const anchorX = anchor.left + anchor.width / 2 + window.scrollX;
+    const originX = Math.min(Math.max(anchorX - x, 12), tooltip.offsetWidth - 12);
+    tooltip.style.setProperty('--tooltip-origin-x', `${originX}px`);
+    tooltip.style.setProperty(
+      '--tooltip-origin-y',
+      placement.startsWith('bottom') ? 'calc(0% - 16px)' : 'calc(100% + 16px)',
+    );
+  };
 
-    footnoteLink.addEventListener('mouseenter', handleLinkEnter);
-    footnoteLink.addEventListener('mouseleave', scheduleHide);
+  const show = async (link, context) => {
+    const footnote = getFootnote(link, context);
+    if (!footnote) return;
 
-    return () => {
-      footnoteLink.removeEventListener('mouseenter', handleLinkEnter);
-      footnoteLink.removeEventListener('mouseleave', scheduleHide);
+    ensureTooltip();
+    updateContent(footnote);
+
+    try {
+      await updatePosition(link);
+    }
+    catch (error) {
+      console.error('Tooltip positioning failed:', error);
+      return;
+    }
+
+    // The pointer may have left while the position was computed.
+    if (activeLink !== link) return;
+
+    tooltip.classList.add('is-visible');
+  };
+
+  const hide = () => {
+    activeLink = null;
+    clearShowTimer();
+    if (!tooltip) return;
+
+    tooltip.classList.remove('is-visible');
+    clearRemoveTimer();
+    removeTimer = setTimeout(() => {
       tooltip?.remove();
-    };
+      tooltip = null;
+      removeTimer = null;
+    }, HIDE_DURATION);
   };
 
-  Drupal.theme.niklanFootnoteTooltipWrapper = (content) => `
+  const scheduleShow = (link, context) => {
+    clearShowTimer();
+    showTimer = setTimeout(() => {
+      showTimer = null;
+      show(link, context);
+    }, SHOW_DELAY);
+  };
+
+  const setupTooltipBehavior = (link, context) => {
+    const onMouseEnter = () => {
+      activeLink = link;
+      scheduleShow(link, context);
+    };
+
+    const onMouseLeave = () => {
+      if (activeLink === link) hide();
+    };
+
+    // Keyboard focus opens the tooltip without the hover delay.
+    const onFocus = () => {
+      activeLink = link;
+      show(link, context);
+    };
+
+    const onBlur = () => {
+      if (activeLink === link) hide();
+    };
+
+    link.addEventListener('mouseenter', onMouseEnter);
+    link.addEventListener('mouseleave', onMouseLeave);
+    link.addEventListener('focus', onFocus);
+    link.addEventListener('blur', onBlur);
+  };
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && activeLink) hide();
+  });
+
+  Drupal.theme.niklanFootnoteTooltipWrapper = () => `
     <div class="tooltip tooltip--type--footnote">
-      <div class="prose tooltip__content">${content.innerHTML}</div>
+      <div class="prose tooltip__content"></div>
     </div>
   `;
 

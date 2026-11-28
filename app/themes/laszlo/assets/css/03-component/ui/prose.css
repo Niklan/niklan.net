@@ -179,17 +179,63 @@
     line-height: 0;
   }
 
+  /* CommonMark renders a reference as <sup id="…"><a class="footnote-ref">1</a></sup>,
+   * so the superscript shift is removed and the bubble positions itself. */
+  .prose sup:has(> .footnote-ref) {
+    vertical-align: baseline;
+    font-size: 1em;
+  }
+
+  /* A speech bubble: the square bottom-left corner points at the text, the same
+   * way the tooltip does when the reference is hovered. The neutral fill keeps
+   * the reference from competing with links in the copy. */
   .prose .footnote-ref {
+    --_footnote-ref-gap: 0.12em;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-width: 1.8em;
+    height: 1.6em;
+    margin-inline: var(--_footnote-ref-gap);
+    padding-inline: 0.3em;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+    transform: translateY(-0.3em);
     text-decoration: none;
-    font: var(--typography-body-small);
+    color: color-mix(in sRGB, var(--color-on-surface-variant) 68%, transparent);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: 0.5em 0.5em 0.5em 0.1em;
+    background: var(--color-surface-container-high);
+    font: var(--typography-label-small);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
 
-    &::before {
-      content: "[";
+    &:hover {
+      color: var(--color-on-primary-container);
+      border-color: color-mix(in sRGB, var(--color-primary) 45%, transparent);
+      background: var(--color-primary-container);
     }
+  }
 
-    &::after {
-      content: "]";
-    }
+  /* A cluster of references (wrapped by the sync pipeline) merges into one
+   * capsule: inner corners become nearly square and only the 1px gap tells the
+   * numbers apart. References elsewhere on the line keep their own bubble. */
+  .prose .footnote-refs > sup:not(:first-child) > .footnote-ref {
+    margin-inline-start: 0;
+    border-inline-start-color: var(--color-outline-variant);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  .prose .footnote-refs > sup:not(:last-child) > .footnote-ref {
+    margin-inline-end: 0;
+    border-inline-end-color: transparent;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
   }
 
   .prose .footnote-backref {

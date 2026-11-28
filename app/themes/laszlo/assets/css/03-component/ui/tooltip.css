@@ -2,20 +2,44 @@
   --link-text-decoration-thickness: 1px;
 
   position: absolute;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 420px;
-  padding: var(--spacing-4);
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 14px;
+  transition:
+    opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateY(4px) scale(0.96);
+  transform-origin: var(--tooltip-origin-x, 50%)
+    var(--tooltip-origin-y, calc(100% + 16px));
+  pointer-events: none;
+  opacity: 0;
   color: var(--color-on-background);
   border: 1px solid var(--color-outline-variant);
-  border-radius: var(--spacing-3);
-  background: color-mix(in sRGB, var(--color-background), transparent);
+  border-radius: var(--spacing-2);
+  background: var(--color-surface-container-lowest);
   box-shadow:
-    color-mix(in sRGB, var(--color-shadow), transparent 95%) 0 4px 16px,
-    color-mix(in sRGB, var(--color-shadow), transparent 99%) 0 8px 32px;
+    color-mix(in sRGB, var(--color-shadow), transparent 90%) 0 2px 8px,
+    color-mix(in sRGB, var(--color-shadow), transparent 94%) 0 10px 28px;
   font: var(--typography-body-medium);
-  backdrop-filter: blur(24px);
+
+  &.is-visible {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.tooltip__content {
+  overflow-wrap: break-word;
 }
 
 .tooltip .footnote-backref {
   display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    transition: none;
+    transform: none;
+  }
 }
