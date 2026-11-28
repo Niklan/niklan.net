@@ -20,6 +20,7 @@ hljs:
 footnote.tooltip:
   js:
     assets/js/footnote.tooltip.js: { }
+    assets/js/footnote.list.js: { }
   dependencies:
     - core/drupal
     - core/once

@@ -36,34 +36,21 @@ final class TableOfContentsBuilderTest extends UnitTestCase {
     self::assertCount(1, $result);
     self::assertSame('Introduction', $result[0]['text']);
     self::assertSame('#intro', $result[0]['anchor']);
-    self::assertSame(0, $result[0]['indent']);
   }
 
-  public function testMultipleHeadingLevels(): void {
+  public function testNestedHeadingLevelsIgnored(): void {
     $html = <<<'HTML'
     <h2><a class="heading-permalink" href="#one"></a>One</h2>
     <h3><a class="heading-permalink" href="#two"></a>Two</h3>
     <h4><a class="heading-permalink" href="#three"></a>Three</h4>
+    <h5><a class="heading-permalink" href="#four"></a>Four</h5>
+    <h6><a class="heading-permalink" href="#five"></a>Five</h6>
     HTML;
 
     $result = $this->builder->build($html);
 
-    self::assertCount(3, $result);
-    self::assertSame(0, $result[0]['indent']);
-    self::assertSame(1, $result[1]['indent']);
-    self::assertSame(2, $result[2]['indent']);
-  }
-
-  public function testH5AndH6Indents(): void {
-    $html = <<<'HTML'
-    <h5><a class="heading-permalink" href="#h5"></a>H5</h5>
-    <h6><a class="heading-permalink" href="#h6"></a>H6</h6>
-    HTML;
-
-    $result = $this->builder->build($html);
-
-    self::assertSame(3, $result[0]['indent']);
-    self::assertSame(4, $result[1]['indent']);
+    self::assertCount(1, $result);
+    self::assertSame('#one', $result[0]['anchor']);
   }
 
   public function testHeadingWithInlineElements(): void {

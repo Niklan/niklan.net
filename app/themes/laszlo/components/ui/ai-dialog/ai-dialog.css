@@ -60,7 +60,7 @@
     }
 
     &.ai-dialog__prompt-copy--copied {
-      color: var(--color-primary);
+      color: var(--color-primary-text);
     }
   }
 

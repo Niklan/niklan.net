@@ -8,11 +8,19 @@
     flex-direction: column;
     padding: var(--spacing-6);
     color: var(--color-on-surface);
+    border: 1px solid color-mix(in sRGB, var(--_callout-color) 20%, transparent);
     border-radius: var(--spacing-3);
-    background-image: linear-gradient(
-      to bottom,
-      color-mix(in sRGB, var(--_callout-color), var(--color-surface) 85%),
-      color-mix(in sRGB, var(--_callout-color), var(--color-surface) 80%)
+    background: light-dark(
+      color-mix(
+        in sRGB,
+        var(--_callout-color) 6%,
+        var(--color-surface-container-lowest)
+      ),
+      color-mix(
+        in sRGB,
+        var(--_callout-color) 6%,
+        var(--color-surface-container)
+      )
     );
     gap: var(--spacing-4);
   }
@@ -25,7 +33,7 @@
     color: color-mix(
       in sRGB,
       var(--_callout-color),
-      var(--color-on-surface) 80%
+      var(--color-on-surface) 70%
     );
     font: var(--typography-title-medium);
     font-weight: bold;
@@ -34,6 +42,11 @@
 
   .callout__content {
     font: var(--typography-body-medium);
+  }
+
+  .callout .prose code {
+    border-color: transparent;
+    background: color-mix(in sRGB, var(--color-on-surface) 8%, transparent);
   }
 
   .callout--note {

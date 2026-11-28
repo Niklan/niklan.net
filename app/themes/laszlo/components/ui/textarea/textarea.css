@@ -7,12 +7,15 @@
     );
     --_textarea-border-color-focus: var(
       --textarea-border-color-focus,
-      var(--color-primary)
+      var(--color-primary-text)
     );
     --_textarea-border-width: var(--textarea-border-width, 1px);
     --_textarea-background-color: var(
       --textarea-background-color,
-      var(--color-surface-container-lowest)
+      light-dark(
+        var(--color-surface-container-lowest),
+        var(--color-surface-container)
+      )
     );
     --_textarea-color: var(--textarea-color, var(--color-on-surface));
     --_textarea-placeholder-color: var(
@@ -24,7 +27,7 @@
       --textarea-box-shadow-focus,
       var(--default-focus-outline)
     );
-    --_textarea-border-radius: var(--textarea-border-radius, var(--spacing-2));
+    --_textarea-border-radius: var(--textarea-border-radius, var(--spacing-3));
     --_textarea-font: var(--textarea-font, var(--typography-body-medium));
     --_textarea-padding-inline: var(
       --textarea-padding-inline,
@@ -140,8 +143,11 @@
 
   /* Outlined variants. */
   .textarea--variant--outlined.textarea--color--primary {
-    --textarea-border-color: var(--color-outline-variant);
-    --textarea-border-color-hover: var(--color-primary);
+    --textarea-border-color: light-dark(
+      color-mix(in sRGB, var(--color-outline-variant), transparent 20%),
+      color-mix(in sRGB, var(--color-outline-variant), transparent 40%)
+    );
+    --textarea-border-color-hover: var(--color-primary-text);
     --textarea-border-color-focus: transparent;
   }
 

@@ -82,7 +82,8 @@
       left: calc(-1.5ch + 1px);
       height: 100%;
       content: "";
-      border-left: 1px solid var(--color-outline-variant);
+      border-left: 1px solid
+        color-mix(in sRGB, var(--color-outline-variant), transparent 50%);
     }
   }
 
@@ -196,28 +197,31 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-width: 1.8em;
-    height: 1.6em;
+    min-width: 1.9em;
+    height: 1.75em;
     margin-inline: var(--_footnote-ref-gap);
-    padding-inline: 0.3em;
+    padding-inline: 0.35em;
     transition:
       background-color 0.15s ease,
       border-color 0.15s ease,
       color 0.15s ease;
-    transform: translateY(-0.3em);
+    transform: translateY(-0.32em);
     text-decoration: none;
-    color: color-mix(in sRGB, var(--color-on-surface-variant) 68%, transparent);
-    border: 1px solid var(--color-outline-variant);
+    color: var(--color-on-surface);
+    border: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant) 60%, transparent);
     border-radius: 0.5em 0.5em 0.5em 0.1em;
     background: var(--color-surface-container-high);
-    font: var(--typography-label-small);
+    font: var(--typography-label-medium);
     font-variant-numeric: tabular-nums;
+    font-weight: 700;
     line-height: 1;
 
-    &:hover {
-      color: var(--color-on-primary-container);
-      border-color: color-mix(in sRGB, var(--color-primary) 45%, transparent);
-      background: var(--color-primary-container);
+    &:hover,
+    &:focus-visible {
+      color: var(--color-on-primary-solid);
+      border-color: var(--color-primary-solid);
+      background: var(--color-primary-solid);
     }
   }
 
@@ -238,25 +242,147 @@
     border-end-end-radius: 0;
   }
 
-  .prose .footnote-backref {
-    text-decoration: none;
-  }
-
   .prose .footnotes {
     --link-text-decoration-thickness: 1px;
 
+    margin-top: 2.5em;
+    padding: var(--spacing-4) var(--spacing-5);
+    color: var(--color-on-surface-variant);
+    border: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 65%);
+    border-radius: var(--spacing-3);
+    background: light-dark(
+      var(--color-surface-container-lowest),
+      var(--color-surface-container-low)
+    );
     font: var(--typography-body-small);
   }
 
   .prose .footnotes hr {
-    margin: 0;
-    margin-bottom: 2ch;
-    border: none;
-    border-top: 1px dashed var(--color-outline-variant);
+    display: none;
+  }
 
-    &::before {
-      display: none;
-    }
+  .prose .footnotes ol {
+    margin: 0;
+    padding-inline-start: 1.5em;
+  }
+
+  .prose .footnotes li {
+    margin-block: 0.4em;
+  }
+
+  .prose .footnotes li::marker {
+    color: var(--color-outline);
+    font-weight: 500;
+  }
+
+  .prose .footnotes--collapsible {
+    padding: 0;
+  }
+
+  .prose .footnotes__summary {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-4) var(--spacing-5);
+    list-style: none;
+    cursor: pointer;
+    color: var(--color-on-surface);
+    border-radius: var(--spacing-3);
+    background: var(--color-surface-container);
+    font: var(--typography-label-large);
+    font-weight: 600;
+    gap: var(--spacing-2);
+  }
+
+  .prose .footnotes__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .prose .footnotes__summary::marker {
+    content: "";
+  }
+
+  .prose .footnotes__summary:focus-visible {
+    border-radius: var(--spacing-3);
+    outline: var(--default-focus-outline);
+    outline-offset: -2px;
+  }
+
+  .prose .footnotes__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2em;
+    padding: 0.1em 0.5em;
+    color: var(--color-on-surface-variant);
+    border: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 50%);
+    border-radius: 999px;
+    background: light-dark(
+      var(--color-surface-container-lowest),
+      var(--color-surface-container-high)
+    );
+    font: var(--typography-label-small);
+    font-weight: 700;
+    line-height: 1.5;
+  }
+
+  .prose .footnotes__chevron {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: var(--spacing-7);
+    height: var(--spacing-7);
+    margin-left: auto;
+    transition: background-color 0.2s ease;
+    border: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 50%);
+    border-radius: var(--spacing-2);
+    background: var(--color-surface-variant);
+  }
+
+  .prose .footnotes__summary:hover .footnotes__chevron {
+    background: color-mix(
+      in sRGB,
+      var(--color-surface-variant),
+      var(--color-on-surface) 7%
+    );
+  }
+
+  .prose .footnotes__chevron::before {
+    width: 0.5em;
+    height: 0.5em;
+    content: "";
+    transition: transform 0.2s ease;
+    transform: rotate(45deg);
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+  }
+
+  .prose .footnotes--collapsible[open] .footnotes__chevron::before {
+    transform: rotate(-135deg);
+  }
+
+  .prose .footnotes--collapsible[open] .footnotes__summary {
+    border-bottom: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 65%);
+    border-radius: var(--spacing-3) var(--spacing-3) 0 0;
+  }
+
+  .prose .footnotes--collapsible > ol {
+    padding: var(--spacing-4) var(--spacing-5) var(--spacing-4)
+      calc(var(--spacing-5) + 1.4em);
+  }
+
+  .prose .footnote-backref {
+    margin-left: 0.25em;
+    text-decoration: none;
+    color: var(--color-primary-text);
+  }
+
+  .prose .footnote-backref:hover {
+    text-decoration: underline;
   }
 
   body:not(.is-using-mouse) .prose .heading-permalink {
@@ -274,5 +400,16 @@
     mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M10 6v2H5v11h11v-5h2v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm11-3v9l-3.794-3.793l-5.999 6l-1.414-1.414l5.999-6L12 3z'/%3E%3C/svg%3E");
     mask-repeat: no-repeat;
     mask-size: 100% 100%;
+  }
+
+  @media screen and (min-width: 900px) {
+    .prose .footnotes--multi-column[open] > ol {
+      columns: 2;
+      column-gap: var(--spacing-10);
+    }
+
+    .prose .footnotes--multi-column > ol > li {
+      break-inside: avoid;
+    }
   }
 }

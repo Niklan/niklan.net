@@ -36,6 +36,8 @@ props:
       type: [ 'null', array ]
 libraryOverrides:
   dependencies:
+    - core/drupal
+    - core/once
     - app_main/alpinejs
 slots:
   summary:

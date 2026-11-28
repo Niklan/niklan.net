@@ -26,20 +26,12 @@
       border-radius: 0 0 var(--spacing-2) var(--spacing-2);
       background: linear-gradient(
         to bottom,
-        color-mix(
-            in sRGB,
-            var(--color-surface-container-high),
-            transparent 100%
-          )
-          0%,
-        color-mix(in sRGB, var(--color-surface-container-high), transparent 85%)
-          25%,
-        color-mix(in sRGB, var(--color-surface-container-high), transparent 60%)
-          50%,
-        color-mix(in sRGB, var(--color-surface-container-high), transparent 20%)
-          70%,
-        var(--color-surface-container-high) 80%,
-        var(--color-surface-container-high) 100%
+        color-mix(in sRGB, var(--color-code-background), transparent 100%) 0%,
+        color-mix(in sRGB, var(--color-code-background), transparent 85%) 25%,
+        color-mix(in sRGB, var(--color-code-background), transparent 60%) 50%,
+        color-mix(in sRGB, var(--color-code-background), transparent 20%) 70%,
+        var(--color-code-background) 80%,
+        var(--color-code-background) 100%
       );
     }
   }

@@ -34,6 +34,8 @@
     align-items: flex-start;
     align-self: flex-start;
     justify-content: center;
+    border: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 55%);
     border-radius: var(--spacing-4);
     background: var(--color-primary-container);
     background-image:

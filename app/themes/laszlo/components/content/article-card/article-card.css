@@ -11,10 +11,16 @@
     transition: all 0.25s cubic-bezier(0.39, 0.58, 0.57, 1);
     color: var(--color-on-surface);
     border: 1px solid
-      color-mix(in sRGB, var(--color-outline-variant), transparent 50%);
+      light-dark(
+        var(--color-outline-variant),
+        color-mix(in sRGB, var(--color-outline-variant), transparent 50%)
+      );
     border-radius: var(--spacing-4);
     outline: var(--default-focus-outline-width) solid transparent;
-    background: var(--color-surface-container-lowest);
+    background: light-dark(
+      var(--color-surface-container-lowest),
+      var(--color-surface-container)
+    );
     gap: var(--spacing-6);
     box-shadow: color-mix(in sRGB, var(--color-shadow), transparent 96%) 0 2px
       8px 0;
@@ -22,9 +28,11 @@
     &:focus-within,
     &:hover,
     &:active {
-      border-color: transparent;
       outline: var(--default-focus-outline);
-      background-color: var(--color-surface-container-highest);
+      background-color: light-dark(
+        var(--color-surface-container-low),
+        var(--color-surface-container-high)
+      );
     }
 
     @media screen and (min-width: 1200px) {

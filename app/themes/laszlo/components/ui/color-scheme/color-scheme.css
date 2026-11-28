@@ -23,7 +23,7 @@
   }
 
   .color-scheme input:checked + .color-scheme__option {
-    color: var(--color-on-primary);
-    background-color: var(--color-primary);
+    color: var(--color-on-primary-solid);
+    background-color: var(--color-primary-solid);
   }
 }

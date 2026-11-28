@@ -1,4 +1,8 @@
 <article{{ attributes.addClass('article') }}>
+  <div class="reading-progress" aria-hidden="true">
+    <span class="reading-progress__bar"></span>
+  </div>
+
   <div class="article__main-pane">
     <header class="article__header" style="--background-image: url({{ poster_uri|image_scale_crop(200, 264) }})">
       {% include 'laszlo:image' with {
@@ -70,17 +74,6 @@
           label: 'Discuss with AI'|t,
           icon: 'ai',
         } only %}
-        {% if toc_links %}
-          {% include 'laszlo:fab' with {
-            attributes: create_attribute({
-              'class': ['article__sidebar-fab'],
-              'x-data': '',
-              '@click.prevent': "$dispatch('show-toc')",
-            }),
-            label: 'Table of Contents'|t,
-            icon: 'notebook-bookmark-bold-duotone',
-          } only %}
-        {% endif %}
         {% include 'laszlo:fab' with {
           attributes: create_attribute({
             'class': ['article__sidebar-fab'],
@@ -118,6 +111,10 @@
           </div>
         {% endif %}
       </div>
+
+      {% if toc_links %}
+        {% include 'laszlo:toc' with { toc_links } only %}
+      {% endif %}
     </div>
   </div>
 
@@ -185,18 +182,4 @@
       } only %}
     {% endblock %}
   {% endembed %}
-
-  {% if toc_links %}
-    {% embed 'laszlo:dialog' with {
-      title: 'Table of contents'|t,
-      attributes: create_attribute({
-        '@show-toc.window': 'show',
-      }),
-      toc_links,
-    } only %}
-      {% block content %}
-        {% include 'laszlo:toc-dialog' with { toc_links } only %}
-      {% endblock %}
-    {% endembed %}
-  {% endif %}
 </article>

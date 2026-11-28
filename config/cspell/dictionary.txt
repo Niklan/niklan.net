@@ -44,3 +44,7 @@ wght
 youtu
 metrika
 Metrika
+focusin
+focusout
+mouseenter
+mouseleave

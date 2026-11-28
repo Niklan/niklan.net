@@ -343,11 +343,8 @@ msgstr "Ошибка"
 msgid "Copied!"
 msgstr "Скопировано!"
 
-msgid "Table of contents"
-msgstr "Содержание"
-
-msgid "Filter headings"
-msgstr "Фильтрация по заголовкам"
+msgid "On this page"
+msgstr "На этой странице"
 
 msgid "Previous article"
 msgstr "Предыдущий материал"
@@ -357,6 +354,9 @@ msgstr "Следующий материал"
 
 msgid "Add comment"
 msgstr "Добавить комментарий"
+
+msgid "Footnotes and sources"
+msgstr "Сноски и источники"
 
 msgid "Laszlo Cravensworth"
 msgstr "Ласло Крейвенсворт"

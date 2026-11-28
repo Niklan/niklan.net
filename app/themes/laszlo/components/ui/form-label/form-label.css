@@ -1,6 +1,8 @@
 @layer component.ui {
   .form-label {
+    color: var(--color-on-surface);
     font: var(--typography-label-large);
+    font-weight: 600;
   }
 
   .form-label--required::after {

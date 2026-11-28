@@ -9,7 +9,14 @@ use Drupal\Component\Utility\Html;
 final class TableOfContentsBuilder {
 
   /**
-   * @return list<array{text: string, anchor: string, indent: int}>
+   * Builds the table of contents from the article's top-level headings.
+   *
+   * Only H2 headings are included. The table of contents is a compact
+   * navigation aid, and nested levels make it noisy; the article structure
+   * already groups the details under these sections.
+   *
+   * @return list<array{text: string, anchor: string}>
+   *   The heading text and its permalink anchor.
    */
   public function build(string $html): array {
     if (!\str_contains($html, 'heading-permalink')) {
@@ -20,7 +27,7 @@ final class TableOfContentsBuilder {
   }
 
   /**
-   * @return list<array{text: string, anchor: string, indent: int}>
+   * @return list<array{text: string, anchor: string}>
    */
   private function collectHeadings(\DOMDocument $dom): array {
     $xpath = new \DOMXPath($dom);
@@ -35,22 +42,17 @@ final class TableOfContentsBuilder {
       \assert($link instanceof \DOMElement);
       $heading = $link->parentNode;
 
-      if (!$heading instanceof \DOMElement || !$this->isHeadingTag($heading->tagName)) {
+      if (!$heading instanceof \DOMElement || $heading->tagName !== 'h2') {
         continue;
       }
 
       $headings[] = [
         'text' => $this->extractHeadingText($heading),
         'anchor' => $link->getAttribute('href'),
-        'indent' => $this->determineIndent($heading->tagName),
       ];
     }
 
     return $headings;
-  }
-
-  private function isHeadingTag(string $tag): bool {
-    return \in_array($tag, ['h2', 'h3', 'h4', 'h5', 'h6'], strict: TRUE);
   }
 
   private function extractHeadingText(\DOMElement $heading): string {
@@ -63,17 +65,6 @@ final class TableOfContentsBuilder {
       $text .= $child->textContent;
     }
     return \trim($text);
-  }
-
-  private function determineIndent(string $tag): int {
-    return match ($tag) {
-      'h2' => 0,
-      'h3' => 1,
-      'h4' => 2,
-      'h5' => 3,
-      'h6' => 4,
-      default => 0,
-    };
   }
 
 }

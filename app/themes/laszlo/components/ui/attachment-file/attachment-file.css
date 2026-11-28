@@ -13,7 +13,7 @@
     &:hover,
     &:focus,
     &:active {
-      border-color: var(--color-primary);
+      border-color: var(--color-primary-text);
       background-color: var(--color-surface-container);
     }
   }
