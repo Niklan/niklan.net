@@ -151,8 +151,9 @@
 
     @media screen and (min-width: 1200px) {
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr) auto;
-      padding: var(--spacing-12);
+      grid-template-columns: minmax(0, 1fr) var(--spacing-12);
+      padding: var(--spacing-12) var(--spacing-4) var(--spacing-12)
+        var(--spacing-12);
       gap: var(--spacing-8);
     }
   }
@@ -161,16 +162,11 @@
     min-width: 0;
   }
 
-  .article__sidebar {
-    position: sticky;
-    top: var(--spacing-8);
-    display: none;
-    flex-direction: column;
+  .article__meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--spacing-4);
-
-    @media screen and (min-width: 1200px) {
-      display: flex;
-    }
   }
 
   .article__meta {
@@ -183,6 +179,34 @@
       flex-flow: row;
       align-items: center;
     }
+  }
+
+  .article__actions {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    gap: var(--spacing-2);
+
+    @media screen and (min-width: 640px) {
+      flex-basis: auto;
+      margin-left: auto;
+    }
+  }
+
+  .article__action {
+    --icon-wrapper-width: 20px;
+    --fab-border-radius: var(--spacing-3);
+
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+  }
+
+  .article__action .fab__counter {
+    top: calc(var(--spacing-1) * -1);
+    right: calc(var(--spacing-1) * -1);
+    border: 0;
+    box-shadow: 0 1px 4px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.5));
   }
 
   .article__meta-separator {
@@ -259,11 +283,11 @@
     max-width: 900px;
   }
 
-  .article__sidebar-fab--ai {
+  .article__action--ai {
     overflow: hidden;
   }
 
-  .article__sidebar-fab--ai::before {
+  .article__action--ai::before {
     position: absolute;
     z-index: 0;
     content: "";
@@ -285,17 +309,17 @@
     inset: -50%;
   }
 
-  .article__sidebar-fab--ai:hover::before,
-  .article__sidebar-fab--ai:focus::before {
+  .article__action--ai:hover::before,
+  .article__action--ai:focus::before {
     opacity: 1;
   }
 
-  .article__sidebar-fab--ai:hover,
-  .article__sidebar-fab--ai:focus {
+  .article__action--ai:hover,
+  .article__action--ai:focus {
     color: #fff;
   }
 
-  .article__sidebar-fab--ai > * {
+  .article__action--ai > * {
     position: relative;
     z-index: 1;
   }

@@ -10,6 +10,56 @@
     color: var(--prose-color);
   }
 
+  /* Text links read as highlighted text rather than underlined. Components
+   * that style themselves keep their own appearance. */
+  .prose
+    a:not(
+      .heading-permalink,
+      .footnote-ref,
+      .footnote-backref,
+      .attachment-file,
+      .lightbox__link,
+      .button
+    ) {
+    margin: 0;
+    padding: 0 4px 4px;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease;
+    text-decoration: none;
+    border-radius: 4px;
+    background: light-dark(
+      color-mix(in sRGB, var(--color-primary) 13%, transparent),
+      color-mix(in sRGB, var(--color-primary) 28%, transparent)
+    );
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .prose
+    a:not(
+      .heading-permalink,
+      .footnote-ref,
+      .footnote-backref,
+      .attachment-file,
+      .lightbox__link,
+      .button
+    ):hover,
+  .prose
+    a:not(
+      .heading-permalink,
+      .footnote-ref,
+      .footnote-backref,
+      .attachment-file,
+      .lightbox__link,
+      .button
+    ):focus-visible {
+    background: light-dark(
+      color-mix(in sRGB, var(--color-primary) 21%, transparent),
+      color-mix(in sRGB, var(--color-primary) 38%, transparent)
+    );
+  }
+
   .prose > * {
     margin-block: var(--prose-vertical-spacing);
 

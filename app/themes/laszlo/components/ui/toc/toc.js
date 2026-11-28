@@ -28,9 +28,17 @@
 
       isPanelScrollable: false,
 
+      panelAtTop: true,
+
+      panelAtBottom: false,
+
       isRailOpen: false,
 
       railPanelScrollable: false,
+
+      railAtTop: true,
+
+      railAtBottom: false,
 
       active: null,
 
@@ -51,21 +59,19 @@
       init() {
         this.links = [...this.$el.querySelectorAll('[data-toc-target]')];
         this.updateActive();
+        this.$nextTick(() => this.updateRailPanelScrollable());
 
         this.handleScroll = this.handleScroll.bind(this);
         this.handleResize = this.handleResize.bind(this);
-        this.handleOpen = this.handleOpen.bind(this);
 
         window.addEventListener('scroll', this.handleScroll, { passive: true });
         window.addEventListener('resize', this.handleResize, { passive: true });
-        window.addEventListener('toc:open', this.handleOpen);
       },
 
       destroy() {
         this.clearRailCloseTimer();
         window.removeEventListener('scroll', this.handleScroll);
         window.removeEventListener('resize', this.handleResize);
-        window.removeEventListener('toc:open', this.handleOpen);
       },
 
       handleScroll() {
@@ -82,10 +88,7 @@
 
       handleResize() {
         this.handleScroll();
-
-        if (this.isRailOpen) {
-          this.updateRailPanelScrollable();
-        }
+        this.updateRailPanelScrollable();
 
         if (window.innerWidth >= 1200) {
           this.close();
@@ -93,15 +96,6 @@
         else if (this.isOpen) {
           this.updateMobilePanelScrollable();
         }
-      },
-
-      handleOpen() {
-        this.$el.scrollIntoView({
-          behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
-          block: 'start',
-        });
-        this.isOpen = true;
-        this.$nextTick(() => this.updateMobilePanelScrollable());
       },
 
       toggle() {
@@ -128,10 +122,7 @@
         }
 
         this.isRailOpen = true;
-        this.$nextTick(() => {
-          this.updateRailPanelScrollable();
-          this.scrollActiveIntoView();
-        });
+        this.$nextTick(() => this.updateRailPanelScrollable());
       },
 
       keepRailOpen() {
@@ -162,6 +153,19 @@
         this.railPanelScrollable = Boolean(
           scroller && scroller.scrollHeight > scroller.clientHeight + 1
         );
+        this.updateRailScrollState();
+      },
+
+      updateRailScrollState() {
+        const scroller = this.$refs.railPanelScroll;
+        if (!scroller) {
+          return;
+        }
+
+        this.railAtTop = scroller.scrollTop <= 1;
+        this.railAtBottom =
+          scroller.scrollTop + scroller.clientHeight >=
+          scroller.scrollHeight - 1;
       },
 
       updateMobilePanelScrollable() {
@@ -169,27 +173,38 @@
         this.isPanelScrollable = Boolean(
           panel && panel.scrollHeight > panel.clientHeight + 1
         );
+        this.updateMobileScrollState();
       },
 
-      scrollActiveIntoView() {
+      updateMobileScrollState() {
+        const panel = this.$refs.mobilePanel;
+        if (!panel) {
+          return;
+        }
+
+        this.panelAtTop = panel.scrollTop <= 1;
+        this.panelAtBottom =
+          panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 1;
+      },
+
+      updateRailPosition(index, fraction = 0) {
+        if (window.innerWidth < 1200) {
+          return;
+        }
+
         const scroller = this.$refs.railPanelScroll;
-        if (!scroller) {
+        const link = scroller?.querySelectorAll('.toc__rail-link')[index];
+        if (!link) {
           return;
         }
 
-        const active = scroller.querySelector('.toc__rail-link.is-active');
-        if (!active) {
-          return;
-        }
-
-        const top = active.offsetTop;
-        const bottom = top + active.offsetHeight;
-        if (top < scroller.scrollTop) {
-          scroller.scrollTop = top;
-        }
-        else if (bottom > scroller.scrollTop + scroller.clientHeight) {
-          scroller.scrollTop = bottom - scroller.clientHeight;
-        }
+        const rowHeight = link.offsetHeight;
+        const center = link.offsetTop + rowHeight / 2 + fraction * rowHeight;
+        const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+        scroller.scrollTop = Math.max(
+          0,
+          Math.min(maxScroll, center - scroller.clientHeight / 2)
+        );
       },
 
       updateActive() {
@@ -206,19 +221,38 @@
         }
 
         let current = targets[0];
-        targets.forEach(target => {
+        let index = 0;
+        targets.forEach((target, i) => {
           const heading = document.getElementById(target);
           if (heading && heading.getBoundingClientRect().top <= ACTIVE_OFFSET) {
             current = target;
+            index = i;
           }
         });
 
         const root = document.documentElement;
         if (window.scrollY + window.innerHeight >= root.scrollHeight - 2) {
           current = targets.at(-1);
+          index = targets.length - 1;
         }
 
         this.active = current;
+
+        const currentHeading = document.getElementById(targets[index]);
+        const nextHeading = document.getElementById(targets[index + 1]);
+        let fraction = 0;
+        if (currentHeading && nextHeading) {
+          const start = currentHeading.getBoundingClientRect().top;
+          const end = nextHeading.getBoundingClientRect().top;
+          if (end > start) {
+            fraction = Math.min(
+              1,
+              Math.max(0, (ACTIVE_OFFSET - start) / (end - start))
+            );
+          }
+        }
+
+        this.updateRailPosition(index, fraction);
       },
 
       scrollTo(target) {

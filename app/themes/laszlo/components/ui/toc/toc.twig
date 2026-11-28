@@ -11,7 +11,12 @@
     <nav class="toc__rail"
          x-ref="railPanelScroll"
          aria-label="{{ 'On this page'|t }}"
-         :class="{ 'is-scrollable': railPanelScrollable }">
+         @scroll.passive="updateRailScrollState()"
+         :class="{
+           'is-scrollable': railPanelScrollable,
+           'is-at-top': railAtTop,
+           'is-at-bottom': railAtBottom
+         }">
       {% for toc_link in toc_links %}
         {% set target = toc_link.anchor|trim('#') %}
         <a href="{{ toc_link.anchor }}"
@@ -44,7 +49,12 @@
     <div id="toc-panel" class="toc__panel" @click.outside="close()">
       <div class="toc__panel-scroll"
            x-ref="mobilePanel"
-           :class="{ 'is-scrollable': isPanelScrollable }">
+           @scroll.passive="updateMobileScrollState()"
+           :class="{
+             'is-scrollable': isPanelScrollable,
+             'is-at-top': panelAtTop,
+             'is-at-bottom': panelAtBottom
+           }">
         {% for toc_link in toc_links %}
           {% set target = toc_link.anchor|trim('#') %}
           <a href="{{ toc_link.anchor }}"

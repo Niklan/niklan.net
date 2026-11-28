@@ -46,54 +46,58 @@
           </div>
         {% endif %}
 
-        <div class="article__meta">
-          {% include 'laszlo:meta' with {
-            icon: 'calendar',
-            label: 'Published'|t,
-            value: published_timestamp|format_date('dmy'),
-          } only %}
-          <span class="article__meta-separator">•</span>
-          {% include 'laszlo:meta' with {
-            icon: 'read-time',
-            label: 'Time to read'|t,
-            value: '@minutes min.'|t({'@minutes': estimated_read_time}),
-          } only %}
+        <div class="article__meta-row">
+          <div class="article__meta">
+            {% include 'laszlo:meta' with {
+              icon: 'calendar',
+              label: 'Published'|t,
+              value: published_timestamp|format_date('dmy'),
+            } only %}
+            <span class="article__meta-separator">•</span>
+            {% include 'laszlo:meta' with {
+              icon: 'read-time',
+              label: 'Time to read'|t,
+              value: '@minutes min.'|t({'@minutes': estimated_read_time}),
+            } only %}
+          </div>
+
+          <div class="article__actions">
+            {% include 'laszlo:fab' with {
+              attributes: create_attribute({
+                'class': ['article__action', 'article__action--ai'],
+                'x-data': '',
+                'title': 'Discuss with AI'|t,
+                '@click.prevent': "$dispatch('show-ai-dialog')",
+              }),
+              label: 'Discuss with AI'|t,
+              icon: 'ai',
+            } only %}
+            {% include 'laszlo:fab' with {
+              attributes: create_attribute({
+                'class': ['article__action'],
+                'x-data': '',
+                'title': 'Share'|t,
+                '@click.prevent': "$dispatch('show-share')",
+              }),
+              label: 'Share'|t,
+              icon: 'square-share-line-bold-duotone',
+            } only %}
+            {% include 'laszlo:fab' with {
+              attributes: create_attribute({
+                'class': ['article__action'],
+                'title': 'Comments'|t,
+              }),
+              label: 'Comments'|t,
+              icon: 'chat-round-dots-bold-duotone',
+              url: '#comments',
+              counter: comment_count,
+            } only %}
+          </div>
         </div>
       </div>
     </header>
 
     <div class="article__main">
-      <aside class="article__sidebar">
-        {% include 'laszlo:fab' with {
-          attributes: create_attribute({
-            'class': ['article__sidebar-fab', 'article__sidebar-fab--ai'],
-            'x-data': '',
-            'title': 'Discuss with AI'|t,
-            '@click.prevent': "$dispatch('show-ai-dialog')",
-          }),
-          label: 'Discuss with AI'|t,
-          icon: 'ai',
-        } only %}
-        {% include 'laszlo:fab' with {
-          attributes: create_attribute({
-            'class': ['article__sidebar-fab'],
-            'x-data': '',
-            '@click.prevent': "$dispatch('show-share')",
-          }),
-          label: 'Share'|t,
-          icon: 'square-share-line-bold-duotone',
-        } only %}
-        {% include 'laszlo:fab' with {
-          attributes: create_attribute({
-            'class': ['article__sidebar-fab'],
-          }),
-          label: 'Comments'|t,
-          icon: 'chat-round-dots-bold-duotone',
-          url: '#comments',
-          counter: comment_count,
-        } only %}
-      </aside>
-
       <div class="prose article__content">
         {% block content %}{% endblock %}
 

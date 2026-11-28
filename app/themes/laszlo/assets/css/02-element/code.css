@@ -18,11 +18,14 @@
       );
     border-radius: var(--spacing-2);
     background: var(--color-code-background);
+    font-size: clamp(12px, calc(0.65rem + 0.25vw), 14px);
   }
 
   :not(pre) > code {
-    padding: var(--spacing-1);
-    vertical-align: middle;
+    /* Slightly more room at the top keeps the chip's box level with
+     * highlighted text links without moving the text off the baseline. */
+    padding: 4px 4px 5px;
+    vertical-align: baseline;
     word-break: break-word;
     font-size: 0.8em;
   }
