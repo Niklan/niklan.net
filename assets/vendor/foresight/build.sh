@@ -4,7 +4,7 @@
 set -euo pipefail
 
 PACKAGE="js.foresight"
-VERSION="3.5.0"
+VERSION="4.2.1"
 OUT_DIR="$(cd "$(dirname "$0")" && pwd)/dist"
 TMP_DIR="$(mktemp -d)"
 
@@ -14,8 +14,9 @@ echo "Installing $PACKAGE@$VERSION..."
 npm install --prefix "$TMP_DIR" "$PACKAGE@$VERSION" --no-save --silent
 
 echo "Bundling with esbuild..."
+# Since v4 the package is ESM-only, so the entry is index.mjs.
 npx --prefix "$TMP_DIR" esbuild \
-  "$TMP_DIR/node_modules/$PACKAGE/dist/index.js" \
+  "$TMP_DIR/node_modules/$PACKAGE/dist/index.mjs" \
   --bundle \
   --format=iife \
   --global-name=ForesightLib \

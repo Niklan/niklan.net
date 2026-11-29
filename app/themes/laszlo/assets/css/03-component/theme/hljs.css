@@ -1,98 +1,151 @@
 @layer component {
+  /* Token colors follow the default VS Code themes (Light+ and Dark+). */
   .hljs {
-    color: light-dark(#24292e, #c9d1d9);
+    color: light-dark(#000, #d4d4d4);
   }
 
+  /* Keywords, declarations and language constants ($this, true, null). */
   .hljs-doctag,
   .hljs-keyword,
-  .hljs-meta .hljs-keyword,
+  .hljs-literal,
+  .hljs-symbol,
   .hljs-template-tag,
-  .hljs-template-variable,
-  .hljs-type,
   .hljs-variable.language_ {
-    color: light-dark(#d73a49, #ff7b72);
+    color: light-dark(#00f, #569cd6);
   }
 
+  /* Function names and built-in functions. */
+  .hljs-built_in,
+  .hljs-function .hljs-title,
+  .hljs-title.function_,
+  .hljs-title.function_.invoke__ {
+    color: light-dark(#795e26, #dcdcaa);
+  }
+
+  /* Type names: classes, namespaces, interfaces and type hints. */
+  .hljs-class .hljs-title,
   .hljs-title,
   .hljs-title.class_,
   .hljs-title.class_.inherited__,
-  .hljs-title.function_ {
-    color: light-dark(#6f42c1, #d2a8ff);
+  .hljs-title.inherited__,
+  .hljs-type {
+    color: light-dark(#267f99, #4ec9b0);
   }
 
-  .hljs-attr,
+  /* Object keys: JSON, YAML and PHP named arguments. */
+  .hljs-attr {
+    color: light-dark(#0451a5, #9cdcfe);
+  }
+
+  /* Attribute names and CSS property names. */
   .hljs-attribute,
-  .hljs-literal,
-  .hljs-meta,
-  .hljs-number,
-  .hljs-operator,
-  .hljs-variable,
   .hljs-selector-attr,
-  .hljs-selector-class,
-  .hljs-selector-id {
-    color: light-dark(#005cc5, #79c0ff);
+  .hljs-selector-pseudo,
+  .hljs-tag .hljs-attr {
+    color: light-dark(#e50000, #9cdcfe);
   }
 
-  .hljs-regexp,
+  /* Variables and parameters. */
+  .hljs-params,
+  .hljs-template-variable,
+  .hljs-variable {
+    color: light-dark(#001080, #9cdcfe);
+  }
+
+  /* Constants and enum members. */
+  .hljs-variable.constant_ {
+    color: light-dark(#0070c1, #4fc1ff);
+  }
+
+  .hljs-number {
+    color: light-dark(#098658, #b5cea8);
+  }
+
   .hljs-string,
   .hljs-meta .hljs-string {
-    color: light-dark(#032f62, #a5d6ff);
+    color: light-dark(#a31515, #ce9178);
   }
 
-  .hljs-built_in,
-  .hljs-symbol {
-    color: light-dark(#e36209, #ffa657);
+  /* Attribute values in HTML/XML are blue in the light theme. */
+  .hljs-tag .hljs-string {
+    color: light-dark(#00f, #ce9178);
+  }
+
+  .hljs-regexp {
+    color: light-dark(#811f3f, #d16969);
+  }
+
+  .hljs-char.escape_ {
+    color: light-dark(#e00, #d7ba7d);
   }
 
   .hljs-comment,
-  .hljs-code,
-  .hljs-formula {
-    color: light-dark(#6a737d, #8b949e);
+  .hljs-quote {
+    color: light-dark(#008000, #6a9955);
   }
 
-  /* Shell prompt added by the derived bash grammar in hljs.worker.js. */
+  /* Inline code in Markdown blocks. */
+  .hljs-code {
+    color: light-dark(#800000, #ce9178);
+  }
+
+  /* Annotations: PHP attributes (#[\Override]), DOCTYPE, preprocessor lines. */
+  .hljs-meta {
+    color: light-dark(#795e26, #dcdcaa);
+  }
+
+  /* Shell prompts emitted by the derived bash grammar in hljs.worker.js
+     and by the shell grammar. */
+  .hljs-meta.prompt_,
   .hljs-prompt {
-    color: light-dark(#6a737d, #8b949e);
+    color: light-dark(#808080, #858585);
   }
 
-  .hljs-name,
-  .hljs-quote,
-  .hljs-selector-tag,
-  .hljs-selector-pseudo {
-    color: light-dark(#22863a, #7ee787);
+  /* Tag names and their angle brackets. */
+  .hljs-name {
+    color: light-dark(#800000, #569cd6);
   }
 
-  .hljs-subst {
-    color: light-dark(#24292e, #c9d1d9);
+  .hljs-tag {
+    color: light-dark(#800000, #808080);
   }
 
+  /* CSS selectors. */
+  .hljs-selector-class,
+  .hljs-selector-id,
+  .hljs-selector-tag {
+    color: light-dark(#800000, #d7ba7d);
+  }
+
+  /* Markdown headings and links. */
   .hljs-section {
-    color: light-dark(#005cc5, #1f6feb);
+    color: light-dark(#800000, #569cd6);
     font-weight: bold;
   }
 
-  .hljs-bullet {
-    color: light-dark(#735c0f, #f2cc60);
+  .hljs-link {
+    text-decoration: underline;
+    color: light-dark(#a31515, #ce9178);
   }
 
   .hljs-emphasis {
-    color: light-dark(#24292e, #c9d1d9);
+    color: light-dark(#800080, #c586c0);
     font-style: italic;
   }
 
   .hljs-strong {
-    color: light-dark(#24292e, #c9d1d9);
+    color: light-dark(#000080, #569cd6);
     font-weight: bold;
   }
 
   .hljs-addition {
-    color: light-dark(#22863a, #aff5b4);
-    background-color: light-dark(#f0fff4, #033a16);
+    color: light-dark(#008000, #6a9955);
+    background-color: rgba(155 185 85 / 0.2);
   }
 
   .hljs-deletion {
-    color: light-dark(#b31d28, #ffdcd7);
-    background-color: light-dark(#ffeef0, #67060c);
+    color: light-dark(#ad0707, #c74e39);
+    background-color: rgba(255 0 0 / 0.12);
   }
 
   .hljs-copy {
@@ -111,7 +164,7 @@
     border: 0;
     border-radius: var(--spacing-1);
     background-color: var(--color-on-surface-variant);
-    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M6.6 11.397c0-2.726 0-4.089.843-4.936c.844-.847 2.201-.847 4.917-.847h2.88c2.715 0 4.073 0 4.916.847c.844.847.844 2.21.844 4.936v4.82c0 2.726 0 4.089-.844 4.936c-.843.847-2.201.847-4.916.847h-2.88c-2.716 0-4.073 0-4.917-.847s-.843-2.21-.843-4.936z'/%3E%3Cpath fill='%23000' d='M4.172 3.172C3 4.343 3 6.229 3 10v2c0 3.771 0 5.657 1.172 6.828c.617.618 1.433.91 2.62 1.048c-.192-.84-.192-1.996-.192-3.66v-4.819c0-2.726 0-4.089.843-4.936c.844-.847 2.201-.847 4.917-.847h2.88c1.652 0 2.8 0 3.638.19c-.138-1.193-.43-2.012-1.05-2.632C16.657 2 14.771 2 11 2S5.343 2 4.172 3.172' opacity='0.5'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M6.6 11.397c0-2.726 0-4.089.843-4.936c.844-.847 2.201-.847 4.917-.847h2.88c2.715 0 4.073 0 4.916.847c.844.847.844 2.21.844 4.936v4.82c0 2.726 0 4.089-.844 4.936c-.843.847-2.201.847-4.916.847h-2.88c-2.716 0-4.073 0-4.916-.847s-.843-2.21-.843-4.936z'/%3E%3Cpath fill='%23000' d='M4.172 3.172C3 4.343 3 6.229 3 10v2c0 3.771 0 5.657 1.172 6.828c.617.618 1.433.91 2.62 1.048c-.192-.84-.192-1.996-.192-3.66v-4.819c0-2.726 0-4.089.843-4.936c.844-.847 2.201-.847 4.917-.847h2.88c1.652 0 2.8 0 3.638.19c-.138-1.193-.43-2.012-1.05-2.632C16.657 2 14.771 2 11 2S5.343 2 4.172 3.172' opacity='0.5'/%3E%3C/svg%3E");
     mask-repeat: no-repeat;
     mask-size: 100% 100%;
   }

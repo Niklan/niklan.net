@@ -1,8 +1,8 @@
 hljs:
   remote: https://highlightjs.org/
-  version: 11.9.0
+  version: 11.12.0
   license:
-    name: BDS-3-Clause
+    name: BSD-3-Clause
     gpl-compatible: true
     url: https://raw.githubusercontent.com/highlightjs/highlight.js/main/LICENSE
   js:

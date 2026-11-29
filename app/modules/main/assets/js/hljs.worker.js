@@ -1,4 +1,4 @@
-// https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/es/languages/LANGUAGE.min.js
+// https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.12.0/es/languages/LANGUAGE.min.js
 const supportedLanguages = {
   'php': '/languages/php.min.js',
   'sql': '/languages/sql.min.js',

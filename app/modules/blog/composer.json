@@ -9,7 +9,7 @@
         "app/contract": "^1.0",
         "app/image": "*",
         "app/platform": "^1.0",
-        "app-asset/hljs": "^11.9",
+        "app-asset/hljs": "^11.12",
         "drupal/photoswipe": "^5.0",
         "ext-dom": "*",
         "ext-imagick": "*",
