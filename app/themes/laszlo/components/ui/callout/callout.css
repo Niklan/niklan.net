@@ -44,7 +44,9 @@
     font: var(--typography-body-medium);
   }
 
-  .callout .prose code {
+  /* Inline code only: code blocks nested in a callout keep their own surface,
+   * otherwise this tint outranks their background. */
+  .callout .prose :not(pre) > code {
     border-color: transparent;
     background: color-mix(in sRGB, var(--color-on-surface) 8%, transparent);
   }

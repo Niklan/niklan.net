@@ -7,6 +7,7 @@ namespace Drupal\app_blog\Plugin\Filter;
 use Drupal\Component\Utility\Html;
 use Drupal\Core\Plugin\ContainerFactoryPluginInterface;
 use Drupal\Core\Render\BubbleableMetadata;
+use Drupal\Core\Render\Markup;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Core\StringTranslation\TranslatableMarkup;
 use Drupal\filter\Attribute\Filter;
@@ -93,7 +94,10 @@ final class CalloutFilter extends FilterBase implements ContainerFactoryPluginIn
       if (!$child instanceof \DOMElement || !isset($slot_map[$child->tagName])) {
         continue;
       }
-      $slots[$slot_map[$child->tagName]] = ['#markup' => $this->innerHtml($child, $dom)];
+      // The slot already holds rendered component markup (icons, buttons). A
+      // plain string would go through Xss::filter() on render and lose <svg>
+      // and <button>, leaving unstyled, non-working code blocks.
+      $slots[$slot_map[$child->tagName]] = ['#markup' => Markup::create($this->innerHtml($child, $dom))];
     }
     return $slots;
   }
