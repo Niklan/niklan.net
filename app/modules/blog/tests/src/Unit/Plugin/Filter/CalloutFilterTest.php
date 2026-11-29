@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\Tests\app_blog\Unit\Plugin\Filter;
 
 use Drupal\app_blog\Plugin\Filter\CalloutFilter;
+use Drupal\Component\Render\MarkupInterface;
 use Drupal\Core\Render\RendererInterface;
 use Drupal\Tests\app_blog\Unit\Plugin\Filter\Stub\StubRenderer;
 use Drupal\Tests\UnitTestCase;
@@ -62,8 +63,33 @@ final class CalloutFilterTest extends UnitTestCase {
     $filter->process($text, 'en');
 
     self::assertNotNull($captured_build);
-    self::assertSame('My Title', $captured_build['#slots']['title']['#markup']);
-    self::assertStringContainsString('<p>Body</p>', $captured_build['#slots']['body']['#markup']);
+    self::assertSame('My Title', (string) $captured_build['#slots']['title']['#markup']);
+    self::assertStringContainsString('<p>Body</p>', (string) $captured_build['#slots']['body']['#markup']);
+  }
+
+  public function testSlotMarkupKeepsRenderedComponents(): void {
+    $captured_build = NULL;
+    $renderer = $this->prophesize(RendererInterface::class);
+    $renderer->renderInIsolation(Argument::any())
+      ->will(static function (array $args) use (&$captured_build): string {
+        $captured_build = $args[0];
+        return '<div>rendered</div>';
+      });
+
+    $filter = $this->createFilter($renderer->reveal());
+    $text = <<<'HTML'
+    <app-callout data-type="note"><app-callout-body><div class="code-block"><span><svg viewBox="0 0 24 24"><path d="M0 0"/></svg></span><button type="button">Copy</button></div></app-callout-body></app-callout>
+    HTML;
+
+    $filter->process($text, 'en');
+
+    self::assertNotNull($captured_build);
+    $slot = $captured_build['#slots']['body']['#markup'];
+    // A plain string would be XSS filtered on render, dropping <svg> and
+    // <button> from the code block rendered inside the callout.
+    self::assertInstanceOf(MarkupInterface::class, $slot);
+    self::assertStringContainsString('<button', (string) $slot);
+    self::assertStringContainsString('<path', (string) $slot);
   }
 
   public function testDefaultTypeIsNote(): void {
