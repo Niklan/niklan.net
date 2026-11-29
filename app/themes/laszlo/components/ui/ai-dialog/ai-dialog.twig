@@ -3,76 +3,123 @@
 {% set links = [
   { label: 'Claude', icon: 'claude', modifier: 'claude', href: 'https://claude.ai/new?q=' ~ ai_prompt|url_encode },
   { label: 'ChatGPT', icon: 'chatgpt', modifier: 'chatgpt', href: 'https://chatgpt.com/?prompt=' ~ ai_prompt|url_encode },
+  { label: 'DeepSeek', icon: 'deepseek', modifier: 'deepseek', href: 'https://chat.deepseek.com/?q=' ~ ai_prompt|url_encode ~ '&mode=expert&thinking=1&search=1' },
   { label: 'Alice'|t, icon: 'alice', modifier: 'alice', href: 'https://alice.yandex.ru/?set_text=' ~ ai_prompt|url_encode },
 ] %}
 {% do attributes.setAttribute('x-data', 'AiDialog') %}
 {% do attributes.setAttribute('data-ai-prompt', ai_prompt) %}
+{% do attributes.setAttribute('data-ai-link', llms_url) %}
+{% do attributes.setAttribute('@show-ai-dialog.window', 'menuOpen = false') %}
 <div{{ attributes.addClass('ai-dialog') }}>
   <div class="ai-dialog__prompt">
+    <div class="ai-dialog__prompt-head">
+      <span class="ai-dialog__prompt-label">{{ 'Prompt example'|t }}</span>
+      <button class="ai-dialog__icon-button"
+              type="button"
+              @click.prevent="copyPrompt"
+              :class="promptCopied && 'ai-dialog__icon-button--copied'"
+              :aria-label="promptLabel">
+        {% include 'laszlo:icon' with {
+          icon: 'copy-outline',
+          attributes: create_attribute({'x-show': '!promptCopied'}),
+        } only %}
+        {% include 'laszlo:icon' with {
+          icon: 'check',
+          attributes: create_attribute({'x-show': 'promptCopied'}),
+        } only %}
+      </button>
+    </div>
     <code class="ai-dialog__prompt-text">{{ ai_prompt }}</code>
-    <button class="ai-dialog__prompt-copy" @click.prevent="copyPrompt" :class="promptCopied && 'ai-dialog__prompt-copy--copied'" :aria-label="promptLabel">
-      {% include 'laszlo:icon' with { icon: 'copy' } only %}
-    </button>
   </div>
 
-  <div class="ai-dialog__actions">
-    {% embed 'laszlo:button' with {
-      attributes: create_attribute({
-        'class': ['ai-dialog__action'],
-        '@click.prevent': 'copyMarkdown',
-        ':disabled': 'loading',
-      }),
-      variant: 'contained',
-      color: 'primary',
-    } only %}
-      {% block start_icon %}
-        {% include 'laszlo:icon' with { icon: 'copy' } only %}
-      {% endblock %}
-      {% block children %}
-        <span x-text="copyLabel">{{ 'Copy Markdown'|t }}</span>
-      {% endblock %}
-    {% endembed %}
-
-    {% embed 'laszlo:button' with {
-      attributes: create_attribute({
-        'class': ['ai-dialog__action'],
-        'target': '_blank',
-        'rel': 'noopener nofollow',
-      }),
-      variant: 'contained',
-      color: 'primary',
-      href: llms_url,
-    } only %}
-      {% block start_icon %}
-        {% include 'laszlo:icon' with { icon: 'markdown' } only %}
-      {% endblock %}
-      {% block children %}
-        {{ 'View as Markdown'|t }}
-      {% endblock %}
-    {% endembed %}
-  </div>
-
-  <div class="ai-dialog__links">
-    {% for link in links %}
+  <div class="ai-dialog__launcher"
+       @click.outside="menuOpen = false"
+       @keydown.escape.window="if (menuOpen) { $event.preventDefault(); menuOpen = false; }">
+    <div class="ai-dialog__actions">
       {% embed 'laszlo:button' with {
         attributes: create_attribute({
-          'class': ['ai-dialog__link', 'ai-dialog__link--' ~ link.modifier],
-          'target': '_blank',
-          'rel': 'noopener nofollow',
+          'class': ['ai-dialog__action', 'ai-dialog__copy-markdown'],
+          '@click.prevent': 'copyMarkdown',
+          ':disabled': 'loading',
         }),
-        as_template: true,
-        href: link.href,
-        link_icon: link.icon,
-        link_label: link.label,
+        variant: 'contained',
+        color: 'primary',
       } only %}
         {% block start_icon %}
-          {% include 'laszlo:icon' with { icon: link_icon } only %}
+          {% include 'laszlo:icon' with { icon: 'copy-outline' } only %}
         {% endblock %}
         {% block children %}
-          {{ link_label }}
+          <span x-text="copyLabel">{{ 'Copy Markdown'|t }}</span>
         {% endblock %}
       {% endembed %}
-    {% endfor %}
+
+      {% embed 'laszlo:button' with {
+        attributes: create_attribute({
+          'class': 'ai-dialog__menu-toggle',
+          '@click.prevent': 'menuOpen = !menuOpen',
+          ':aria-expanded': 'menuOpen',
+          'aria-haspopup': 'menu',
+        }),
+        variant: 'outlined',
+        color: 'primary',
+      } only %}
+        {% block start_icon %}
+          {% include 'laszlo:icon' with { icon: 'ai' } only %}
+        {% endblock %}
+        {% block children %}
+          {{ 'Open in AI'|t }}
+        {% endblock %}
+        {% block end_icon %}
+          {% include 'laszlo:icon' with {
+            icon: 'chevron-down',
+            attributes: create_attribute({
+              'class': 'ai-dialog__menu-chevron',
+              ':class': "menuOpen && 'ai-dialog__menu-chevron--open'",
+            }),
+          } only %}
+        {% endblock %}
+      {% endembed %}
+    </div>
+
+    <div class="ai-dialog__menu" role="menu" x-show="menuOpen" style="display: none">
+      {% for link in links %}
+        <a class="ai-dialog__menu-item"
+           role="menuitem"
+           href="{{ link.href }}"
+           target="_blank"
+           rel="noopener nofollow"
+           @click="menuOpen = false">
+          <span class="ai-dialog__menu-icon ai-dialog__menu-icon--{{ link.modifier }}">
+            {% include 'laszlo:icon' with { icon: link.icon } only %}
+          </span>
+          <span>{{ link.label }}</span>
+        </a>
+      {% endfor %}
+    </div>
   </div>
 
+  <div class="ai-dialog__markdown">
+    <a class="ai-dialog__markdown-link"
+       href="{{ llms_url }}"
+       target="_blank"
+       rel="noopener"
+       title="{{ 'View as Markdown'|t }}">
+      {% include 'laszlo:icon' with { icon: 'language-markdown', attributes: create_attribute({'class': 'ai-dialog__markdown-icon'}) } only %}
+      <span class="ai-dialog__markdown-url">{{ llms_url }}</span>
+    </a>
+    <button class="ai-dialog__icon-button"
+            type="button"
+            @click.prevent="copyLink"
+            :class="linkCopied && 'ai-dialog__icon-button--copied'"
+            :aria-label="linkLabel">
+      {% include 'laszlo:icon' with {
+        icon: 'copy-outline',
+        attributes: create_attribute({'x-show': '!linkCopied'}),
+      } only %}
+      {% include 'laszlo:icon' with {
+        icon: 'check',
+        attributes: create_attribute({'x-show': 'linkCopied'}),
+      } only %}
+    </button>
+  </div>
 </div>

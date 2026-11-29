@@ -597,6 +597,15 @@ msgstr "Скопировано!"
 msgid "View as Markdown"
 msgstr "Просмотреть как Markdown"
 
+msgid "Prompt example"
+msgstr "Пример промпта"
+
+msgid "Open in AI"
+msgstr "Открыть в AI"
+
+msgid "Copy link"
+msgstr "Скопировать ссылку"
+
 msgid "Alice"
 msgstr "Алиса"
 

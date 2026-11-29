@@ -58,15 +58,21 @@
   yml: 'language-yaml',
 } %}
 <div{{ attributes.addClass('code-block', 'code-block--collapsed') }}>
-  {% if heading %}
-    <div class="code-block__title">{{ heading }}</div>
-  {% endif %}
   <div class="code-block__frame">
     <div class="code-block__bar">
       <div class="code-block__lang">
         <span class="code-block__lang-icon">{{ icon('laszlo', language_icons[language_key] ?? 'code') }}</span>
         {% if language_key %}
           <span class="code-block__lang-name">{{ language_names[language_key] ?? language|upper }}</span>
+        {% endif %}
+        {# The Markdown info string header is the snippet's file name in most
+         * articles, so it follows the language as secondary metadata instead
+         * of taking a full line above the code. #}
+        {% if heading %}
+          {% if language_key %}
+            <span class="code-block__lang-divider" aria-hidden="true">·</span>
+          {% endif %}
+          <span class="code-block__lang-file" title="{{ heading }}">{{ heading }}</span>
         {% endif %}
       </div>
       <div class="code-block__actions">

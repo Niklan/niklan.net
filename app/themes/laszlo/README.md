@@ -52,3 +52,10 @@ Notes:
 - Languages without an icon fall back to the generic `code` icon, which lives in the theme.
 - The icon is decorative: the language name is rendered as text next to it, so the icon stays
   `aria-hidden="true"`.
+
+## Code block header
+
+The Markdown info string `header` (`data-header`) carries the snippet's file name in most articles. It is
+shown in the header bar right after the language, separated by a middle dot and dimmed, instead of a title
+line above the block: the name stays attached to the code it belongs to and does not compete with the
+article heading. The dot is markup with `aria-hidden`, so screen readers announce just the file name.

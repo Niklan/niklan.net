@@ -4,6 +4,8 @@ autoresize
 backref
 bazz
 Cravensworth
+DeepSeek
+deepseek
 desync
 devel
 Dflydev

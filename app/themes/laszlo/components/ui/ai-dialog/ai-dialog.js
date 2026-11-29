@@ -3,34 +3,55 @@
   AlpineOnce(() => {
     window.Alpine.data('AiDialog', () => ({
       loading: false,
+      menuOpen: false,
       copied: false,
       copyLabel: Drupal.t('Copy Markdown'),
       promptCopied: false,
       promptLabel: Drupal.t('Copy prompt'),
+      linkCopied: false,
+      linkLabel: Drupal.t('Copy link'),
 
       resetCopyState() {
         this.copied = false;
         this.copyLabel = Drupal.t('Copy Markdown');
       },
 
+      async writeToClipboard(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+        catch (error) {
+          return false;
+        }
+      },
+
       async copyPrompt() {
         const prompt = this.$root.dataset.aiPrompt;
-        if (!prompt) {
+        if (!prompt || !(await this.writeToClipboard(prompt))) {
           return;
         }
 
-        try {
-          await navigator.clipboard.writeText(prompt);
-          this.promptCopied = true;
-          this.promptLabel = Drupal.t('Copied!');
-          setTimeout(() => {
-            this.promptCopied = false;
-            this.promptLabel = Drupal.t('Copy prompt');
-          }, 3000);
+        this.promptCopied = true;
+        this.promptLabel = Drupal.t('Copied!');
+        setTimeout(() => {
+          this.promptCopied = false;
+          this.promptLabel = Drupal.t('Copy prompt');
+        }, 3000);
+      },
+
+      async copyLink() {
+        const link = this.$root.dataset.aiLink;
+        if (!link || !(await this.writeToClipboard(link))) {
+          return;
         }
-        catch (error) {
-          // Silently handle errors.
-        }
+
+        this.linkCopied = true;
+        this.linkLabel = Drupal.t('Copied!');
+        setTimeout(() => {
+          this.linkCopied = false;
+          this.linkLabel = Drupal.t('Copy link');
+        }, 3000);
       },
 
       async copyMarkdown() {
