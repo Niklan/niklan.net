@@ -35,6 +35,7 @@ Language mapping (keyed by the `language` value of the code block):
 | `typescript`, `ts`    | `typescript`  | `language-typescript` |
 | `css`                 | `css`         | `language-css`        |
 | `html`                | `html`        | `language-html`       |
+| `xml`                 | `xml`         | `language-xml`        |
 | `markdown`, `md`      | `markdown`    | `language-markdown`   |
 | `json`                | `json`        | `language-json`       |
 | `sql`                 | `database`    | `language-sql`        |

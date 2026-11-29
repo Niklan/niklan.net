@@ -50,6 +50,11 @@
     color: light-dark(#6a737d, #8b949e);
   }
 
+  /* Shell prompt added by the derived bash grammar in hljs.worker.js. */
+  .hljs-prompt {
+    color: light-dark(#6a737d, #8b949e);
+  }
+
   .hljs-name,
   .hljs-quote,
   .hljs-selector-tag,
