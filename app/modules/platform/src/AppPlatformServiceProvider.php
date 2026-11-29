@@ -21,6 +21,7 @@ use Drupal\app_platform\Llms\EventSubscriber\LlmsViewSubscriber;
 use Drupal\app_platform\Llms\EventSubscriber\PagerLlmsSubscriber;
 use Drupal\app_platform\Llms\HtmlToMarkdownConverter;
 use Drupal\app_platform\Llms\LlmsRenderer;
+use Drupal\app_platform\Llms\LlmsRoutePolicy;
 use Drupal\app_platform\Llms\Middleware\LlmsRequestLogger;
 use Drupal\app_platform\Llms\PathProcessor\LlmsFormatPathProcessor;
 use Drupal\app_platform\Pager\FirstPageRedirect;
@@ -85,6 +86,7 @@ final readonly class AppPlatformServiceProvider implements ServiceProviderInterf
 
     // Llms.
     $autowire(HtmlToMarkdownConverter::class);
+    $autowire(LlmsRoutePolicy::class);
     $autowire(LlmsRenderer::class);
     $autowire(LlmsViewSubscriber::class);
     $autowire(PagerLlmsSubscriber::class);

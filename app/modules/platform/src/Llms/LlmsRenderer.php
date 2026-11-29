@@ -49,19 +49,19 @@ final readonly class LlmsRenderer implements MainContentRendererInterface {
         $cacheable_metadata = $cacheable_metadata->merge($bubbleable);
       }
 
-      $markdown = $this->htmlToMarkdownConverter->convert($markup);
+      $markdown = $this->htmlToMarkdownConverter->convert($markup, $request->getSchemeAndHttpHost() . $request->getBasePath());
     }
 
     $title = $render_event->getTitle() ?? $this->resolveTitle($main_content, $request, $route_match);
-
-    if ($title !== '') {
-      $markdown = "# {$title}\n\n{$markdown}";
-    }
+    $markdown = $this->prependTitle($markdown, $this->normalizeTitle($title));
 
     $alter_event = new LlmsResponseAlterEvent($markdown, $request, $route_match);
     $this->eventDispatcher->dispatch($alter_event);
 
     $cacheable_metadata = $cacheable_metadata->merge($alter_event->getCacheableMetadata());
+
+    // Absolute URLs (including the footer links) depend on the request host.
+    $cacheable_metadata->addCacheContexts(['url.site']);
 
     $response = new CacheableResponse($alter_event->getMarkdown(), 200, [
       'Content-Type' => 'text/markdown; charset=UTF-8',
@@ -86,6 +86,34 @@ final readonly class LlmsRenderer implements MainContentRendererInterface {
     }
 
     return (string) $title;
+  }
+
+  /**
+   * Adds the page title as the top-level heading when the content has none.
+   *
+   * Static pages and articles already render their own H1, so prepending the
+   * resolved title there would duplicate the heading.
+   */
+  private function prependTitle(string $markdown, string $title): string {
+    if ($title === '' || \str_starts_with(\ltrim($markdown), '# ')) {
+      return $markdown;
+    }
+
+    return "# {$title}\n\n{$markdown}";
+  }
+
+  /**
+   * Converts a resolved title into plain text.
+   *
+   * Title resolvers return formattable markup, so placeholders arrive as
+   * HTML (for example `<em class="placeholder">`), which is not valid
+   * Markdown.
+   */
+  private function normalizeTitle(string $title): string {
+    $title = \strip_tags($title);
+    $title = \html_entity_decode($title, \ENT_QUOTES | \ENT_HTML5, 'UTF-8');
+
+    return \trim($title);
   }
 
 }

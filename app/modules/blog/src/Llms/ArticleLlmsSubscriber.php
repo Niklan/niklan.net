@@ -39,7 +39,7 @@ final readonly class ArticleLlmsSubscriber implements EventSubscriberInterface {
 
     $parts = [];
     $parts[] = $this->buildMeta($node, $event);
-    $parts[] = $this->buildContent($node);
+    $parts[] = $this->buildContent($node, $event);
 
     $event->setMarkdown(\implode("\n\n", \array_filter($parts)));
   }
@@ -78,7 +78,7 @@ final readonly class ArticleLlmsSubscriber implements EventSubscriberInterface {
     return \implode("\n", $lines);
   }
 
-  private function buildContent(ArticleBundle $node): ?string {
+  private function buildContent(ArticleBundle $node, LlmsRenderEvent $event): ?string {
     $content = $node->getContent();
 
     if ($content === NULL) {
@@ -97,7 +97,11 @@ final readonly class ArticleLlmsSubscriber implements EventSubscriberInterface {
       return NULL;
     }
 
-    return $this->markdownConverter->convert($html);
+    // Links and images stored in the article body stay relative, so the
+    // document needs the absolute base URL to remain usable outside the site.
+    $base_url = $event->request->getSchemeAndHttpHost() . $event->request->getBasePath();
+
+    return $this->markdownConverter->convert($html, $base_url);
   }
 
 }

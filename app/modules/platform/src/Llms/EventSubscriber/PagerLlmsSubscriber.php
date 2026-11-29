@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Drupal\app_platform\Llms\EventSubscriber;
 
 use Drupal\app_platform\Llms\LlmsResponseAlterEvent;
+use Drupal\Core\GeneratedUrl;
 use Drupal\Core\Pager\PagerManagerInterface;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Drupal\Core\Url;
@@ -42,13 +43,13 @@ final readonly class PagerLlmsSubscriber implements EventSubscriberInterface {
     $lines[] = \sprintf("%s\n", $page_status);
 
     if ($current > 0) {
-      $lines[] = \sprintf('- [%s](%s)', $this->translation->translate('First page'), $this->buildPageUrl(0));
-      $lines[] = \sprintf('- [%s](%s)', $this->translation->translate('Previous page'), $this->buildPageUrl($current - 1));
+      $lines[] = $this->buildPageLine($event, 'First page', 0);
+      $lines[] = $this->buildPageLine($event, 'Previous page', $current - 1);
     }
 
     if ($current < $last) {
-      $lines[] = \sprintf('- [%s](%s)', $this->translation->translate('Next page'), $this->buildPageUrl($current + 1));
-      $lines[] = \sprintf('- [%s](%s)', $this->translation->translate('Last page'), $this->buildPageUrl($last));
+      $lines[] = $this->buildPageLine($event, 'Next page', $current + 1);
+      $lines[] = $this->buildPageLine($event, 'Last page', $last);
     }
 
     $event->append(\implode("\n", $lines));
@@ -59,14 +60,21 @@ final readonly class PagerLlmsSubscriber implements EventSubscriberInterface {
     return [LlmsResponseAlterEvent::class => 'onAlter'];
   }
 
-  private function buildPageUrl(int $page): string {
-    $options = [];
+  private function buildPageLine(LlmsResponseAlterEvent $event, string $label, int $page): string {
+    $url = $this->buildPageUrl($page);
+    $event->addCacheableDependency($url);
+
+    return \sprintf('- [%s](%s)', $this->translation->translate($label), $url->getGeneratedUrl());
+  }
+
+  private function buildPageUrl(int $page): GeneratedUrl {
+    $options = ['absolute' => TRUE];
 
     if ($page > 0) {
       $options['query']['page'] = $page;
     }
 
-    return Url::fromRoute('<current>', options: $options)->toString();
+    return Url::fromRoute('<current>', options: $options)->toString(collect_bubbleable_metadata: TRUE);
   }
 
 }

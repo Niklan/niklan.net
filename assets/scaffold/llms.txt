@@ -4,7 +4,7 @@
 
 ## How to access content
 
-Every page on this site supports a Markdown version optimized for LLMs. Append `?_format=llms` to any page URL to get clean Markdown instead of HTML.
+Content pages on this site (articles, tag pages, listings and static pages) support a Markdown version optimized for LLMs. Append `?_format=llms` to a content page URL to get clean Markdown instead of HTML. Comment forms, account pages and error pages have no Markdown representation and respond with HTTP 406.
 
 Example: `https://niklan.net/blog/123?_format=llms`
 
