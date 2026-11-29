@@ -1,4 +1,4 @@
-((Drupal) => {
+((Drupal, once) => {
   const COPY_TIMEOUT = 2000;
   const STATUS_CLASSES = {
     SUCCESS: 'hljs-copy--status--success',
@@ -15,26 +15,48 @@
     return button;
   };
 
+  // The code block header renders its own button with an icon and a label
+  // span, while the legacy floating button is plain text.
+  const getLabel = (button) =>
+    button.querySelector('[data-copy-label]') ?? button;
+
+  const setLabel = (button, text) => {
+    getLabel(button).textContent = text;
+  };
+
   const resetButtonState = (button) => {
-    button.textContent = Drupal.t('Copy');
+    setLabel(button, Drupal.t('Copy'));
     button.classList.remove(STATUS_CLASSES.SUCCESS, STATUS_CLASSES.ERROR);
     button.dataset.copied = 'false';
   };
 
+  // Status classes style the legacy icon-only floating button; the header
+  // button shows its own icon and label instead.
+  const isFloating = (button) => button.classList.contains('hljs-copy');
+
   const handleCopySuccess = (button) => {
-    button.textContent = Drupal.t('Copied!');
-    button.classList.add(STATUS_CLASSES.SUCCESS);
+    setLabel(button, Drupal.t('Copied!'));
+    if (isFloating(button)) {
+      button.classList.add(STATUS_CLASSES.SUCCESS);
+    }
     button.dataset.copied = 'true';
   };
 
   const handleCopyError = (button, error) => {
     console.error('Clipboard copy failed:', error);
-    button.classList.add(STATUS_CLASSES.ERROR);
-    button.dataset.copied = 'true';
+    if (isFloating(button)) {
+      button.classList.add(STATUS_CLASSES.ERROR);
+    }
+    button.dataset.copied = 'false';
   };
 
   const setupButtonClickHandler = (button, originalCode) => {
-    const handleClick = async () => {
+    if (button.dataset.copyBound === 'true') {
+      return;
+    }
+    button.dataset.copyBound = 'true';
+
+    button.addEventListener('click', async () => {
       if (button.dataset.copied === 'true') return;
 
       try {
@@ -45,21 +67,41 @@
       } finally {
         setTimeout(() => resetButtonState(button), COPY_TIMEOUT);
       }
-    };
-
-    button.addEventListener('click', handleClick);
+    });
   };
 
   const handleHighlightEvent = ({ detail }) => {
-    const { element } = detail;
+    const { element, originalCode } = detail;
+    const headerButton = element
+      .closest('.code-block')
+      ?.querySelector('[data-code-copy]');
+
+    if (headerButton) {
+      setupButtonClickHandler(headerButton, originalCode);
+      return;
+    }
+
     const container = element.parentElement;
 
     if (!container.querySelector('.hljs-copy')) {
       const button = createButton();
-      setupButtonClickHandler(button, detail.originalCode);
+      setupButtonClickHandler(button, originalCode);
       container.appendChild(button);
     }
   };
 
+  // The code block header renders its button upfront, so it works even if
+  // highlighting fails. The raw text is still in place when behaviors attach.
+  Drupal.behaviors.codeBlockCopy = {
+    attach(context) {
+      once('code-block-copy', '[data-code-copy]', context).forEach((button) => {
+        const code = button.closest('.code-block')?.querySelector('[data-code]');
+        if (code) {
+          setupButtonClickHandler(button, code.textContent);
+        }
+      });
+    }
+  };
+
   document.addEventListener('niklan-highlight:highlighted', handleHighlightEvent);
-})(Drupal);
+})(Drupal, once);

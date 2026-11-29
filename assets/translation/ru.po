@@ -498,8 +498,23 @@ msgstr "Копировать"
 msgid "Copied!"
 msgstr "Скопировано!"
 
+msgid "Expand"
+msgstr "Развернуть"
+
+msgid "Collapse"
+msgstr "Свернуть"
+
 msgid "Expand code block"
 msgstr "Раскрыть блок кода"
+
+msgid "Collapse code block"
+msgstr "Свернуть блок кода"
+
+msgid "@count more line"
+msgid_plural "@count more lines"
+msgstr[0] "ещё @count строка"
+msgstr[1] "ещё @count строки"
+msgstr[2] "ещё @count строк"
 
 msgid "This is an RSS feed. Copy the URL from the address bar into your RSS reader to subscribe."
 msgstr "Это RSS-лента. Скопируйте URL из адресной строки в вашу RSS-читалку, чтобы подписаться."

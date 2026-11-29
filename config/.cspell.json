@@ -21,6 +21,7 @@
     "../config/cspell/**",
     "../config/sync/**",
     "../var/**",
+    "../app/themes/laszlo/docs/**",
     "../web/**",
     "../private/**",
     "../vendor/**",
