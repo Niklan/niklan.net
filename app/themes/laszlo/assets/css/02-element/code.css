@@ -22,11 +22,15 @@
   }
 
   :not(pre) > code {
-    /* Slightly more room at the top keeps the chip's box level with
-     * highlighted text links without moving the text off the baseline. */
-    padding: 4px 4px 5px;
+    /* Em units, so the chip scales with the surrounding text. Block padding
+     * must stay below the line-height difference: wrapped fragments of an
+     * inline element draw their own background (box-decoration-break: clone),
+     * and the old 4px/5px turned into a visible overlap in the footnotes where
+     * the text is smaller. */
+    padding: 0.15em 0.25em;
     vertical-align: baseline;
     word-break: break-word;
+    border-radius: 0.25em;
     font-size: 0.8em;
   }
 }
