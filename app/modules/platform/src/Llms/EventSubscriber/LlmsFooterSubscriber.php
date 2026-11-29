@@ -7,6 +7,7 @@ namespace Drupal\app_platform\Llms\EventSubscriber;
 use Drupal\app_platform\Llms\LlmsResponseAlterEvent;
 use Drupal\Core\StringTranslation\TranslationInterface;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
+use Symfony\Component\HttpFoundation\Request;
 
 final readonly class LlmsFooterSubscriber implements EventSubscriberInterface {
 
@@ -17,7 +18,7 @@ final readonly class LlmsFooterSubscriber implements EventSubscriberInterface {
   public function onAlter(LlmsResponseAlterEvent $event): void {
     $lines = [
       $this->buildCanonicalLink($event),
-      $this->buildIndexLink(),
+      $this->buildIndexLink($event->request),
     ];
 
     $event->append("\n\n---\n\n" . \implode("\n", $lines));
@@ -36,12 +37,17 @@ final readonly class LlmsFooterSubscriber implements EventSubscriberInterface {
     // For query parameters we read the original QUERY_STRING from the server
     // because $request->query has already been modified by inbound path
     // processors (e.g., PagerPathProcessor converts page=3 to page=2).
-    $url = $event->request->getPathInfo();
+    $path = $event->request->getPathInfo();
 
     $query_string = $event->request->server->get('QUERY_STRING', '');
     \assert(\is_string($query_string));
     \parse_str($query_string, $query);
     unset($query['_format']);
+
+    // The link must stay absolute: the Markdown document is meant to be
+    // copied out of the site, where relative links resolve against the wrong
+    // host.
+    $url = $event->request->getUriForPath($path);
 
     if ($query !== []) {
       $url .= '?' . \http_build_query($query);
@@ -52,10 +58,10 @@ final readonly class LlmsFooterSubscriber implements EventSubscriberInterface {
     return \sprintf('- [%s](%s)', $label, $url);
   }
 
-  private function buildIndexLink(): string {
+  private function buildIndexLink(Request $request): string {
     $label = (string) $this->translation->translate('Site index');
 
-    return \sprintf('- [%s](/llms.txt)', $label);
+    return \sprintf('- [%s](%s)', $label, $request->getUriForPath('/llms.txt'));
   }
 
 }

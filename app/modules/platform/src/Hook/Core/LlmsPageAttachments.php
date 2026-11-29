@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\app_platform\Hook\Core;
 
+use Drupal\app_platform\Llms\LlmsRoutePolicy;
 use Drupal\Core\Hook\Attribute\Hook;
 use Drupal\Core\Routing\RouteMatchInterface;
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -14,12 +15,13 @@ final readonly class LlmsPageAttachments {
   public function __construct(
     private RouteMatchInterface $routeMatch,
     private RequestStack $requestStack,
+    private LlmsRoutePolicy $llmsRoutePolicy,
   ) {}
 
   public function __invoke(array &$attachments): void {
     $route = $this->routeMatch->getRouteObject();
 
-    if (!$route || $route->getOption('_admin_route')) {
+    if (!$route || $route->getOption('_admin_route') || !$this->llmsRoutePolicy->isSupported($this->routeMatch)) {
       return;
     }
 

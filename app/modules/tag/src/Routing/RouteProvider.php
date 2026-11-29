@@ -22,6 +22,9 @@ final readonly class RouteProvider {
       requirements: [
         '_permission' => 'access content',
       ],
+      options: [
+        '_llms' => TRUE,
+      ],
       methods: ['GET'],
     ));
 
