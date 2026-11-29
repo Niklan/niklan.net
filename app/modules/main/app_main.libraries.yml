@@ -8,7 +8,7 @@ mobile-sidebar:
     assets/js/mobile-sidebar.js: { }
 
 alpinejs:
-  version: 3.14.3
+  version: 3.17.5
   remote: https://github.com/alpinejs/alpine
   license:
     name: MIT

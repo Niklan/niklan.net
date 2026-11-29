@@ -61,15 +61,16 @@
 
       const { ForesightManager } = ForesightLib;
 
-      if (!ForesightManager.instance) {
-        ForesightManager.initialize();
-      }
+      // Since v4 the manager mirrors its prediction state into data-* attributes
+      // on every link. Nothing in the theme styles those attributes, so the DOM
+      // writes would only cost style recalculations on hover.
+      const manager = ForesightManager.initialize({ setDataAttributes: false });
 
       context.querySelectorAll('a[href]').forEach((anchor) => {
         if (shouldSkip(anchor)) {
           return;
         }
-        ForesightManager.instance.register({
+        manager.register({
           element: anchor,
           callback: () => prefetch(anchor.href),
         });

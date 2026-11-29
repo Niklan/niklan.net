@@ -27,13 +27,13 @@ final readonly class AttachmentsAlter implements ContainerInjectionInterface {
 
   private function preloadFont(array &$attachments): void {
     $fonts = [
-      '/libraries/lora/v35/latin-italic.woff2',
-      '/libraries/lora/v35/latin-normal.woff2',
+      '/libraries/lora/v37/latin-italic.woff2',
+      '/libraries/lora/v37/latin-normal.woff2',
     ];
 
     if ($this->languageManager->getCurrentLanguage()->getId() === 'ru') {
-      $fonts[] = '/libraries/lora/v35/cyrillic-normal.woff2';
-      $fonts[] = '/libraries/lora/v35/cyrillic-italic.woff2';
+      $fonts[] = '/libraries/lora/v37/cyrillic-normal.woff2';
+      $fonts[] = '/libraries/lora/v37/cyrillic-italic.woff2';
     }
 
     foreach ($fonts as $delta => $font) {

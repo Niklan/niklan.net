@@ -9,6 +9,6 @@
     },
     "require": {
         "app/image": "*",
-        "app-asset/lora": "^35"
+        "app-asset/lora": "^37"
     }
 }
