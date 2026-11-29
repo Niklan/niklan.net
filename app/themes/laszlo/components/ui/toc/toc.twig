@@ -1,0 +1,75 @@
+{% do attributes.setAttribute('x-data', 'TableOfContents') %}
+{% do attributes.setAttribute(':class', "{ 'is-stuck': isMobileBarStuck }") %}
+{% do attributes.setAttribute('style', '--_toc-rail-count: ' ~ toc_links|length) %}
+<div{{ attributes.addClass('toc') }}>
+  <div class="toc__rail-wrap"
+       :class="{ 'is-open': isRailOpen }"
+       @mouseenter="openRail()"
+       @mouseleave="scheduleRailClose()"
+       @focusin="openRail()"
+       @focusout="scheduleRailClose()">
+    <nav class="toc__rail"
+         x-ref="railPanelScroll"
+         aria-label="{{ 'On this page'|t }}"
+         @scroll.passive="updateRailScrollState()"
+         :class="{
+           'is-scrollable': railPanelScrollable,
+           'is-at-top': railAtTop,
+           'is-at-bottom': railAtBottom
+         }">
+      {% for toc_link in toc_links %}
+        {% set target = toc_link.anchor|trim('#') %}
+        <a href="{{ toc_link.anchor }}"
+           class="toc__rail-link"
+           data-toc-target="{{ target }}"
+           data-toc-label="{{ toc_link.text }}"
+           :class="{ 'is-active': active === $el.dataset.tocTarget }"
+           :aria-current="active === $el.dataset.tocTarget ? 'true' : null"
+           @click.prevent="scrollTo($el.dataset.tocTarget)">
+          <span class="toc__rail-label">{{ toc_link.text }}</span>
+          <span class="toc__rail-dash"></span>
+        </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  <div class="toc__bar">
+    <button class="toc__toggle"
+            type="button"
+            aria-controls="toc-panel"
+            @click.stop="toggle()"
+            :aria-expanded="isOpen">
+      {{ 'On this page'|t }}
+      <span class="toc__toggle-chevron" aria-hidden="true"></span>
+    </button>
+    <span class="toc__current" x-text="activeLabel">{{ toc_links|first.text }}</span>
+  </div>
+
+  <template x-if="isOpen">
+    <div id="toc-panel" class="toc__panel" @click.outside="close()">
+      <div class="toc__panel-scroll"
+           x-ref="mobilePanel"
+           @scroll.passive="updateMobileScrollState()"
+           :class="{
+             'is-scrollable': isPanelScrollable,
+             'is-at-top': panelAtTop,
+             'is-at-bottom': panelAtBottom
+           }">
+        {% for toc_link in toc_links %}
+          {% set target = toc_link.anchor|trim('#') %}
+          <a href="{{ toc_link.anchor }}"
+             class="toc__panel-link"
+             data-toc-target="{{ target }}"
+             :class="{ 'is-active': active === $el.dataset.tocTarget }"
+             :aria-current="active === $el.dataset.tocTarget ? 'true' : null"
+             @click.prevent="scrollTo($el.dataset.tocTarget)">
+            <span class="toc__panel-text">{{ toc_link.text }}</span>
+            <span class="toc__panel-check" aria-hidden="true">
+              {% include 'laszlo:icon' with { icon: 'check' } only %}
+            </span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  </template>
+</div>

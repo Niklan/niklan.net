@@ -1,25 +1,39 @@
 @layer component.ui {
   .author-page-navigation-item {
-    --button-background-color: var(--color-surface-variant);
-    --button-background-color-hover: var(--color-surface-tint);
+    --button-background-color: light-dark(
+      var(--color-surface-variant),
+      var(--color-surface-container)
+    );
+    --button-background-color-hover: light-dark(
+      var(--color-surface-tint),
+      var(--color-surface-container-high)
+    );
     --button-color: var(--color-on-surface-variant);
-    --button-color-hover: var(--color-surface);
+    --button-color-hover: light-dark(
+      var(--color-surface),
+      var(--color-on-surface)
+    );
     --button-height: var(--spacing-15);
     --button-gap: var(--spacing-4);
-    --button-border-color: var(--color-outline-variant);
+    --button-border-color: light-dark(
+      var(--color-outline-variant),
+      color-mix(in sRGB, var(--color-outline-variant), transparent 50%)
+    );
     --button-border-width: 1px;
   }
 
   .author-page-navigation-item__icon {
     width: 3rem;
     padding: var(--spacing-2);
-    color: var(--color-primary);
+    color: var(--color-primary-text);
     border-radius: var(--spacing-2);
     background-color: var(--color-surface-container-low);
   }
 
   .author-page-navigation-item--active-trail {
     --button-background-color: var(--color-primary-container);
+    --button-background-color-hover: var(--color-primary-container);
     --button-color: var(--color-on-primary-container);
+    --button-color-hover: var(--color-on-primary-container);
   }
 }

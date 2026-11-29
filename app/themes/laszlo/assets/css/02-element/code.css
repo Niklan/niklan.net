@@ -2,7 +2,7 @@
   code {
     color: var(--color-on-surface);
     border-radius: var(--spacing-1);
-    background: var(--color-surface-container-high);
+    background: var(--color-code-background);
     box-decoration-break: clone;
     font: var(--typography-code);
   }
@@ -11,14 +11,26 @@
     display: block;
     overflow-x: auto;
     padding: var(--spacing-5);
+    border: 1px solid
+      light-dark(
+        var(--color-outline-variant),
+        color-mix(in sRGB, var(--color-outline-variant), transparent 30%)
+      );
     border-radius: var(--spacing-2);
-    background: var(--color-surface-container-high);
+    background: var(--color-code-background);
+    font-size: clamp(12px, calc(0.65rem + 0.25vw), 14px);
   }
 
   :not(pre) > code {
-    padding: var(--spacing-1);
-    vertical-align: middle;
+    /* Em units, so the chip scales with the surrounding text. Block padding
+     * must stay below the line-height difference: wrapped fragments of an
+     * inline element draw their own background (box-decoration-break: clone),
+     * and the old 4px/5px turned into a visible overlap in the footnotes where
+     * the text is smaller. */
+    padding: 0.15em 0.25em;
+    vertical-align: baseline;
     word-break: break-word;
+    border-radius: 0.25em;
     font-size: 0.8em;
   }
 }

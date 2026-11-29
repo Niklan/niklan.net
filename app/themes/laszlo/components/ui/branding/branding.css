@@ -1,23 +1,36 @@
 @layer component.ui {
   .branding {
-    --logo-color-primary: var(--color-surface-tint);
-    --logo-color-secondary: var(--color-surface-container-lowest);
-    --logo-fill-1: color-mix(
-      in sRGB,
-      var(--logo-color-primary),
-      var(--logo-color-secondary) 85%
+    /* The light scheme keeps the original blue key; the dark one uses a
+     * brighter blue that remains legible. */
+    --logo-fill-1: light-dark(
+      color-mix(
+        in sRGB,
+        var(--color-surface-tint),
+        var(--color-surface-container-lowest) 85%
+      ),
+      rgb(59 122 232)
     );
-    --logo-fill-2: color-mix(
-      in sRGB,
-      var(--logo-color-primary),
-      var(--logo-color-secondary) 92%
+    --logo-fill-2: light-dark(
+      color-mix(
+        in sRGB,
+        var(--color-surface-tint),
+        var(--color-surface-container-lowest) 92%
+      ),
+      rgb(21 75 166)
     );
-    --logo-fill-3: color-mix(
-      in sRGB,
-      var(--logo-color-primary),
-      var(--logo-color-secondary) 98%
+    --logo-fill-3: light-dark(
+      color-mix(
+        in sRGB,
+        var(--color-surface-tint),
+        var(--color-surface-container-lowest) 98%
+      ),
+      rgb(25 95 210)
     );
-    --logo-fill-4: var(--color-primary);
+    --logo-fill-4: light-dark(var(--color-primary), var(--color-on-surface));
+    --logo-fill-5: light-dark(
+      var(--color-primary-text),
+      var(--color-on-surface)
+    );
 
     display: flex;
     flex-shrink: 0;
@@ -40,7 +53,7 @@
   }
 
   .branding__name {
-    color: var(--color-primary);
+    color: var(--color-on-surface);
     font: var(--typography-headline-medium);
     font-weight: 900;
   }

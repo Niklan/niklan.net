@@ -45,7 +45,6 @@ final readonly class PreprocessNode {
     $this->addTableOfContents($node, $variables);
     $this->addTags($node, $variables);
     $this->addPreviousNext($node, $variables);
-    $variables['#attached']['drupalSettings']['path']['isBlogArticlePage'] = TRUE;
   }
 
   private function preprocessTeaser(ArticleBundle $node, array &$variables): void {

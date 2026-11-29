@@ -1,4 +1,34 @@
 @layer component.content {
+  .reading-progress {
+    position: fixed;
+    z-index: 60;
+    top: 0;
+    right: 0;
+    left: 0;
+    display: none;
+    visibility: hidden;
+    height: 3px;
+    transition:
+      opacity 0.2s ease,
+      visibility 0.2s ease;
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .reading-progress.is-visible {
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .reading-progress__bar {
+    display: block;
+    height: 100%;
+    transform: scaleX(var(--reading-progress, 0));
+    transform-origin: left center;
+    background: var(--color-primary);
+    will-change: transform;
+  }
+
   .article {
     --_article-spacing: var(--spacing-8);
     --_article-header-background: var(--color-surface-container-lowest);
@@ -6,9 +36,6 @@
     --article-border: 1px solid
       color-mix(in sRGB, var(--color-outline-variant), transparent 50%);
     --article-border-radius: var(--spacing-4);
-    --article-box-shadow:
-      color-mix(in sRGB, var(--color-shadow), transparent 95%) 0px 4px 16px,
-      color-mix(in sRGB, var(--color-shadow), transparent 99%) 0px 8px 32px;
 
     display: flex;
     flex-direction: column;
@@ -20,7 +47,6 @@
     border-top: var(--article-border);
     border-bottom: var(--article-border);
     border-radius: var(--article-border-radius);
-    box-shadow: var(--article-box-shadow);
     margin-inline: calc(var(--page-side-gap) * -1);
 
     @media screen and (min-width: 640px) {
@@ -124,8 +150,10 @@
     }
 
     @media screen and (min-width: 1200px) {
-      flex-flow: row;
-      padding: var(--spacing-12);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) var(--spacing-12);
+      padding: var(--spacing-12) var(--spacing-4) var(--spacing-12)
+        var(--spacing-12);
       gap: var(--spacing-8);
     }
   }
@@ -134,16 +162,11 @@
     min-width: 0;
   }
 
-  .article__sidebar {
-    position: sticky;
-    top: var(--spacing-8);
-    display: none;
-    flex-direction: column;
+  .article__meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: var(--spacing-4);
-
-    @media screen and (min-width: 1200px) {
-      display: flex;
-    }
   }
 
   .article__meta {
@@ -156,6 +179,34 @@
       flex-flow: row;
       align-items: center;
     }
+  }
+
+  .article__actions {
+    display: flex;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    gap: var(--spacing-2);
+
+    @media screen and (min-width: 640px) {
+      flex-basis: auto;
+      margin-left: auto;
+    }
+  }
+
+  .article__action {
+    --icon-wrapper-width: 20px;
+    --fab-border-radius: var(--spacing-3);
+
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+  }
+
+  .article__action .fab__counter {
+    top: calc(var(--spacing-1) * -1);
+    right: calc(var(--spacing-1) * -1);
+    border: 0;
+    box-shadow: 0 1px 4px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.5));
   }
 
   .article__meta-separator {
@@ -203,7 +254,6 @@
     background-color: var(--_article-main-background);
     gap: var(--spacing-6);
     margin-inline: calc(var(--page-side-gap) * -1);
-    box-shadow: var(--article-box-shadow);
 
     @media screen and (min-width: 640px) {
       padding: var(--spacing-4);
@@ -233,11 +283,11 @@
     max-width: 900px;
   }
 
-  .article__sidebar-fab--ai {
+  .article__action--ai {
     overflow: hidden;
   }
 
-  .article__sidebar-fab--ai::before {
+  .article__action--ai::before {
     position: absolute;
     z-index: 0;
     content: "";
@@ -259,19 +309,31 @@
     inset: -50%;
   }
 
-  .article__sidebar-fab--ai:hover::before,
-  .article__sidebar-fab--ai:focus::before {
+  .article__action--ai:hover::before,
+  .article__action--ai:focus::before {
     opacity: 1;
   }
 
-  .article__sidebar-fab--ai:hover,
-  .article__sidebar-fab--ai:focus {
+  .article__action--ai:hover,
+  .article__action--ai:focus {
     color: #fff;
   }
 
-  .article__sidebar-fab--ai > * {
+  .article__action--ai > * {
     position: relative;
     z-index: 1;
+  }
+
+  @media screen and (min-width: 1200px) {
+    .reading-progress {
+      display: block;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reading-progress {
+      transition: none;
+    }
   }
 
   @keyframes ai-fab-spin {

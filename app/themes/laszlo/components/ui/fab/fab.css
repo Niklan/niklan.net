@@ -2,9 +2,15 @@
   .fab {
     --_background-color: var(
       --fab-background-color,
-      var(--color-surface-container-lowest)
+      light-dark(
+        var(--color-surface-container-lowest),
+        var(--color-surface-container)
+      )
     );
-    --_color: var(--fab-color, var(--color-on-secondary-container));
+    --_color: var(
+      --fab-color,
+      light-dark(var(--color-on-secondary-container), var(--color-on-surface))
+    );
     --icon-wrapper-width: 32px;
     --_border-radius: var(--fab-border-radius, var(--spacing-4));
 
@@ -19,25 +25,27 @@
     cursor: pointer;
     transition: all 0.25s cubic-bezier(0.39, 0.58, 0.57, 1);
     color: var(--_color);
-    border: 1px solid var(--color-outline-variant);
+    border: 1px solid
+      light-dark(
+        var(--color-outline-variant),
+        color-mix(in sRGB, var(--color-outline-variant), transparent 50%)
+      );
     border-radius: var(--_border-radius);
-    background-color: var(--_background-color);
-    box-shadow: none;
+    background-color: color-mix(
+      in sRGB,
+      var(--_background-color) 88%,
+      transparent
+    );
+    backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 2px 8px light-dark(rgb(0 0 0 / 0.08), transparent);
 
     &:focus,
     &:active,
     &:hover {
       transform: translateY(calc(var(--spacing-1) * -1));
-      color: color-mix(
-        in sRGB,
-        var(--_color),
-        var(--color-surface-container-lowest) 10%
-      );
-      background-color: color-mix(
-        in sRGB,
-        var(--_background-color),
-        var(--color-surface-container-lowest) 10%
-      );
+      color: var(--color-on-primary-solid);
+      border-color: var(--color-primary-solid);
+      background-color: var(--color-primary-solid);
       box-shadow: var(--elevation-3);
     }
   }
@@ -52,9 +60,10 @@
     justify-content: center;
     width: 20px;
     height: 20px;
-    color: var(--_background-color);
+    color: var(--color-on-primary-solid);
+    border: 2px solid var(--color-background);
     border-radius: 16px;
-    background-color: var(--_color);
+    background-color: var(--color-primary-solid);
     box-shadow: var(--elevation-1);
     font: var(--typography-label-small);
   }

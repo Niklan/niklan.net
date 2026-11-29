@@ -4,6 +4,8 @@ autoresize
 backref
 bazz
 Cravensworth
+DeepSeek
+deepseek
 desync
 devel
 Dflydev
@@ -44,3 +46,7 @@ wght
 youtu
 metrika
 Metrika
+focusin
+focusout
+mouseenter
+mouseleave

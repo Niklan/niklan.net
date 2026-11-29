@@ -1,1 +1,94 @@
-{% include '@app_blog/../components/code-block/code-block.twig' %}
+{% set pre_attributes = create_attribute() %}
+{% if language %}
+  {% do pre_attributes.setAttribute('data-language', language) %}
+{% endif %}
+{% if highlighted_lines %}
+  {% do pre_attributes.setAttribute('data-highlight', highlighted_lines) %}
+  {% do pre_attributes.setAttribute('data-highlighted-line-class', 'code-block__highlighted') %}
+{% endif %}
+{% do attributes.setAttribute('data-selector', 'code-block') %}
+{% do attributes.setAttribute('data-collapsed-class', 'code-block--collapsed') %}
+{% do attributes.setAttribute('data-collapsed-height', 415) %}
+
+{% set language_key = language|default('')|lower %}
+{% set language_names = {
+  bash: 'Bash',
+  console: 'Bash',
+  css: 'CSS',
+  html: 'HTML',
+  javascript: 'JS',
+  js: 'JS',
+  json: 'JSON',
+  markdown: 'MD',
+  md: 'MD',
+  php: 'PHP',
+  py: 'Python',
+  python: 'Python',
+  sh: 'Bash',
+  shell: 'Bash',
+  sql: 'SQL',
+  ts: 'TS',
+  twig: 'Twig',
+  typescript: 'TS',
+  xml: 'XML',
+  yaml: 'YAML',
+  yml: 'YAML',
+} %}
+{% set language_icons = {
+  bash: 'language-bash',
+  console: 'language-bash',
+  css: 'language-css',
+  html: 'language-html',
+  javascript: 'language-javascript',
+  js: 'language-javascript',
+  json: 'language-json',
+  markdown: 'language-markdown',
+  md: 'language-markdown',
+  php: 'language-php',
+  py: 'language-python',
+  python: 'language-python',
+  sh: 'language-bash',
+  shell: 'language-bash',
+  sql: 'language-sql',
+  ts: 'language-typescript',
+  twig: 'language-twig',
+  typescript: 'language-typescript',
+  xml: 'language-xml',
+  yaml: 'language-yaml',
+  yml: 'language-yaml',
+} %}
+<div{{ attributes.addClass('code-block', 'code-block--collapsed') }}>
+  <div class="code-block__frame">
+    <div class="code-block__bar">
+      <div class="code-block__lang">
+        <span class="code-block__lang-icon">{{ icon('laszlo', language_icons[language_key] ?? 'code') }}</span>
+        {% if language_key %}
+          <span class="code-block__lang-name">{{ language_names[language_key] ?? language|upper }}</span>
+        {% endif %}
+        {# The Markdown info string header is the snippet's file name in most
+         * articles, so it follows the language as secondary metadata instead
+         * of taking a full line above the code. #}
+        {% if heading %}
+          {% if language_key %}
+            <span class="code-block__lang-divider" aria-hidden="true">·</span>
+          {% endif %}
+          <span class="code-block__lang-file" title="{{ heading }}">{{ heading }}</span>
+        {% endif %}
+      </div>
+      <div class="code-block__actions">
+        <button type="button" class="code-block__action code-block__action--copy" data-code-copy data-copied="false">
+          <span class="code-block__action-icon code-block__action-icon--copy">{{ icon('laszlo', 'copy-outline') }}</span>
+          <span class="code-block__action-icon code-block__action-icon--check">{{ icon('laszlo', 'check') }}</span>
+          <span class="code-block__action-label" data-copy-label>{% trans %}Copy{% endtrans %}</span>
+        </button>
+        <span class="code-block__divider" aria-hidden="true"></span>
+        <button type="button" class="code-block__action" data-code-toggle aria-expanded="false" hidden>
+          <span class="code-block__action-icon">{{ icon('laszlo', 'unfold-more') }}</span>
+          <span class="code-block__action-label" data-toggle-label>{% trans %}Expand{% endtrans %}</span>
+        </button>
+      </div>
+    </div>
+    <pre{{ pre_attributes.addClass('code-block__main') }}><code data-code>{{ code }}</code></pre>
+    <div class="code-block__fade" aria-hidden="true"></div>
+  </div>
+</div>

@@ -16,8 +16,10 @@
   }
 
   .dialog::backdrop {
-    opacity: 0.3;
-    background-color: var(--color-scrim);
+    background-color: light-dark(
+      color-mix(in sRGB, var(--color-scrim), transparent 70%),
+      color-mix(in sRGB, var(--color-scrim), transparent 40%)
+    );
   }
 
   .dialog__pane {
@@ -25,8 +27,16 @@
     flex-direction: column;
     width: 100%;
     color: var(--color-on-surface);
+    border: 1px solid
+      light-dark(
+        transparent,
+        color-mix(in sRGB, var(--color-outline-variant), transparent 50%)
+      );
     border-radius: var(--dialog-radius, 8px);
-    background-color: color-mix(in sRGB, var(--color-surface), transparent 30%);
+    background-color: light-dark(
+      color-mix(in sRGB, var(--color-surface), transparent 30%),
+      var(--color-surface-container-high)
+    );
     backdrop-filter: blur(var(--spacing-6));
     box-shadow: var(--elevation-5);
     margin-inline: var(--page-side-gap);
@@ -66,10 +76,20 @@
     color: var(--color-on-surface);
     border: 0;
     border-radius: 50%;
-    background-color: var(--color-surface-container-high);
+    background-color: light-dark(
+      var(--color-surface-container-high),
+      var(--color-surface-container-highest)
+    );
 
     &:hover {
-      background-color: var(--color-surface-container-highest);
+      background-color: light-dark(
+        var(--color-surface-container-highest),
+        color-mix(
+          in sRGB,
+          var(--color-surface-container-highest),
+          var(--color-on-surface) 8%
+        )
+      );
     }
   }
 

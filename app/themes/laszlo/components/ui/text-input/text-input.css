@@ -12,7 +12,10 @@
     --_input-border-width: var(--input-border-width, 1px);
     --_input-background-color: var(
       --input-background-color,
-      var(--color-surface-container-lowest)
+      light-dark(
+        var(--color-surface-container-lowest),
+        var(--color-surface-container)
+      )
     );
     --_input-color: var(--input-color, var(--color-on-surface));
     --_input-placeholder-color: var(
@@ -21,7 +24,7 @@
     );
     --_input-box-shadow: var(--input-box-shadow, none);
     --_input-box-shadow-focus: var(--input-box-shadow-focus, none);
-    --_input-border-radius: var(--input-border-radius, var(--spacing-2));
+    --_input-border-radius: var(--input-border-radius, var(--spacing-3));
     --_input-height: var(--input-height, var(--spacing-12));
     --_input-font: var(--input-font, var(--typography-body-medium));
     --_input-padding-inline: var(--input-padding-inline, var(--spacing-4));
@@ -137,8 +140,11 @@
 
   /* Outlined variants. */
   .text-input--variant--outlined.text-input--color--primary {
-    --input-border-color: var(--color-outline-variant);
-    --input-border-color-hover: var(--color-primary);
+    --input-border-color: light-dark(
+      color-mix(in sRGB, var(--color-outline-variant), transparent 20%),
+      color-mix(in sRGB, var(--color-outline-variant), transparent 40%)
+    );
+    --input-border-color-hover: var(--color-primary-text);
     --input-border-color-focus: transparent;
   }
 

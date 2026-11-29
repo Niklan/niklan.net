@@ -44,9 +44,15 @@
   /* Variants and colors. */
   .button--variant--text.button--color--primary {
     --button-background-color: transparent;
-    --button-background-color-hover: var(--color-primary);
-    --button-color: var(--color-primary);
-    --button-color-hover: var(--color-on-primary);
+    --button-background-color-hover: light-dark(
+      var(--color-primary),
+      var(--color-primary-solid)
+    );
+    --button-color: light-dark(var(--color-primary), var(--color-on-surface));
+    --button-color-hover: light-dark(
+      var(--color-on-primary),
+      var(--color-on-primary-solid)
+    );
   }
 
   .button--variant--text.button--color--secondary {
@@ -64,13 +70,13 @@
   }
 
   .button--variant--contained.button--color--primary {
-    --button-background-color: var(--color-primary);
+    --button-background-color: var(--color-primary-solid);
     --button-background-color-hover: color-mix(
       in sRGB,
       var(--button-background-color),
       var(--color-surface-container-lowest) 10%
     );
-    --button-color: var(--color-on-primary);
+    --button-color: var(--color-on-primary-solid);
     --button-color-hover: var(--button-color);
   }
 
@@ -97,12 +103,21 @@
   }
 
   .button--variant--outlined.button--color--primary {
-    --button-background-color: transparent;
-    --button-background-color-hover: var(--color-surface-container);
-    --button-color: var(--color-primary);
+    --button-background-color: light-dark(
+      transparent,
+      color-mix(in sRGB, var(--color-primary-solid) 18%, transparent)
+    );
+    --button-background-color-hover: light-dark(
+      var(--color-surface-container),
+      color-mix(in sRGB, var(--color-primary-solid) 30%, transparent)
+    );
+    --button-color: light-dark(var(--color-primary), var(--color-on-surface));
     --button-color-hover: var(--button-color);
-    --button-border-color: var(--button-color);
-    --button-border-color-hover: var(--button-color);
+    --button-border-color: light-dark(
+      var(--color-primary),
+      var(--color-primary-solid)
+    );
+    --button-border-color-hover: var(--button-border-color);
   }
 
   .button--variant--outlined.button--color--secondary {

@@ -16,7 +16,11 @@
     flex-direction: column;
     order: 2;
     padding: var(--page-side-gap);
-    border: 1px solid var(--color-outline-variant);
+    border: 1px solid
+      light-dark(
+        var(--color-outline-variant),
+        color-mix(in sRGB, var(--color-outline-variant), transparent 50%)
+      );
     border-radius: var(--spacing-4);
     background-color: var(--color-surface-container-lowest);
     box-shadow:

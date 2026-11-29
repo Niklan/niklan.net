@@ -10,26 +10,29 @@
     gap: var(--spacing-4);
   }
 
-  .ai-dialog__actions {
+  .ai-dialog__prompt {
     display: flex;
-    flex-flow: wrap;
+    flex-direction: column;
     gap: var(--spacing-2);
   }
 
-  .ai-dialog__action {
-    flex-grow: 1;
-    justify-content: center;
+  .ai-dialog__prompt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-2);
   }
 
-  .ai-dialog__prompt {
-    position: relative;
+  .ai-dialog__prompt-label {
+    color: var(--color-on-surface-variant);
+    font: var(--typography-label-large);
+    font-weight: 600;
   }
 
   .ai-dialog__prompt-text {
     display: block;
     padding: var(--spacing-3);
-    padding-right: var(--spacing-10);
-    word-break: break-all;
+    overflow-wrap: anywhere;
     color: var(--color-on-surface-variant);
     border: 1px solid var(--color-outline-variant);
     border-radius: var(--spacing-2);
@@ -37,18 +40,23 @@
     font: var(--typography-body-small);
   }
 
-  .ai-dialog__prompt-copy {
-    --icon-wrapper-width: 20px;
+  /* Copy controls. The same square button is used by the prompt and by the
+   * Markdown link, so the two copying actions read as the same thing. */
+  .ai-dialog__icon-button {
+    --icon-wrapper-width: 18px;
 
-    position: absolute;
-    top: var(--spacing-2);
-    right: var(--spacing-2);
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    margin: 0;
+    padding: 0;
     cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
     color: var(--color-on-surface-variant);
     border: none;
     border-radius: var(--spacing-1);
@@ -59,38 +67,126 @@
       background-color: var(--color-surface-container-high);
     }
 
-    &.ai-dialog__prompt-copy--copied {
-      color: var(--color-primary);
+    &.ai-dialog__icon-button--copied {
+      color: var(--color-primary-text);
     }
   }
 
-  .ai-dialog__links {
+  .ai-dialog__actions {
     display: flex;
     flex-flow: wrap;
     gap: var(--spacing-2);
   }
 
-  .ai-dialog__link {
-    --button-color: white;
-    --button-color-hover: white;
-
-    flex-grow: 1;
+  .ai-dialog__action,
+  .ai-dialog__menu-toggle {
+    flex: 1 1 10rem;
     justify-content: center;
+  }
+
+  /* The menu drops into the flow instead of floating above the content: the
+   * dialog is short enough that an absolutely positioned panel would overflow
+   * the scrollable content box. */
+  .ai-dialog__launcher {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+  }
+
+  .ai-dialog__menu-chevron {
+    --icon-wrapper-width: 16px;
+
+    transition: transform 0.2s ease;
+  }
+
+  .ai-dialog__menu-chevron--open {
+    transform: rotate(180deg);
+  }
+
+  .ai-dialog__menu {
+    display: flex;
+    flex-direction: column;
+    padding: var(--spacing-1);
+    border: 1px solid var(--color-outline-variant);
+    border-radius: var(--spacing-2);
+    background-color: var(--color-surface-container);
+  }
+
+  .ai-dialog__menu-item {
+    display: flex;
+    align-items: center;
+    padding: var(--spacing-2) var(--spacing-3);
+    transition: background-color 0.15s ease;
+    text-decoration: none;
+    color: var(--color-on-surface);
+    border-radius: var(--spacing-1);
+    gap: var(--spacing-3);
     font: var(--typography-label-large);
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      background-color: var(--color-surface-container-high);
+    }
   }
 
-  .ai-dialog__link--claude {
-    --button-background-color: #d77757;
-    --button-background-color-hover: color-mix(in sRGB, #d77757, black 10%);
+  .ai-dialog__menu-icon {
+    --icon-wrapper-width: 20px;
   }
 
-  .ai-dialog__link--chatgpt {
-    --button-background-color: #0d0d0d;
-    --button-background-color-hover: color-mix(in sRGB, #0d0d0d, black 10%);
+  .ai-dialog__menu-icon--claude {
+    color: #d77757;
   }
 
-  .ai-dialog__link--alice {
-    --button-background-color: #7a55ff;
-    --button-background-color-hover: color-mix(in sRGB, #7a55ff, black 10%);
+  .ai-dialog__menu-icon--chatgpt {
+    color: light-dark(#0d0d0d, #fff);
+  }
+
+  .ai-dialog__menu-icon--deepseek {
+    color: light-dark(#4d6bfe, #8a9cff);
+  }
+
+  .ai-dialog__menu-icon--alice {
+    color: #7a55ff;
+  }
+
+  /* Plain Markdown URL: the link itself is the "view as Markdown" action, the
+   * button next to it only copies the address. */
+  .ai-dialog__markdown {
+    display: flex;
+    align-items: center;
+    padding-top: var(--spacing-3);
+    border-top: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 40%);
+    gap: var(--spacing-2);
+  }
+
+  .ai-dialog__markdown-link {
+    display: flex;
+    overflow: hidden;
+    flex: 1;
+    align-items: center;
+    text-decoration: none;
+    color: var(--color-on-surface-variant);
+    gap: var(--spacing-2);
+    font: var(--typography-body-small);
+  }
+
+  .ai-dialog__markdown-icon {
+    --icon-wrapper-width: 18px;
+
+    flex: none;
+  }
+
+  .ai-dialog__markdown-url {
+    overflow: hidden;
+    transition: color 0.15s ease;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .ai-dialog__markdown-link:hover .ai-dialog__markdown-url,
+  .ai-dialog__markdown-link:focus-visible .ai-dialog__markdown-url {
+    color: var(--color-primary);
   }
 }

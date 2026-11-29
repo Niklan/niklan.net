@@ -8,8 +8,3 @@ props:
     items:
       title: Items
       type: array
-libraryOverrides:
-  dependencies:
-    - app_main/alpinejs
-    - core/drupalSettings
-    - laszlo/request-idle-callback
