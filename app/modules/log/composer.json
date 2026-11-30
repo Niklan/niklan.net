@@ -1,0 +1,11 @@
+{
+    "name": "app/log",
+    "type": "drupal-custom-module",
+    "version": "1.0.0-dev",
+    "keywords": [
+        "Drupal"
+    ],
+    "require": {
+        "app/contract": "^1.0"
+    }
+}

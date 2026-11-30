@@ -200,12 +200,31 @@
             }
         },
         {
+            "name": "app/log",
+            "version": "1.0.0-dev",
+            "dist": {
+                "type": "path",
+                "url": "app/modules/log",
+                "reference": "5e2a494fa0ca4477a89ed06143c28c4c9fb0139c"
+            },
+            "require": {
+                "app/contract": "^1.0"
+            },
+            "type": "drupal-custom-module",
+            "keywords": [
+                "Drupal"
+            ],
+            "transport-options": {
+                "relative": true
+            }
+        },
+        {
             "name": "app/main",
             "version": "1.0.0-dev",
             "dist": {
                 "type": "path",
                 "url": "app/modules/main",
-                "reference": "8b44744b7d2acb115ae6f1d3705c9e53118e25ff"
+                "reference": "b13bbaa3f69909349610272da3c52c50022e7b1a"
             },
             "require": {
                 "app-asset/alpinejs": "^3.17",
@@ -214,6 +233,7 @@
                 "app/contract": "^1.0",
                 "app/file": "^1.0",
                 "app/laszlo": "^1.0",
+                "app/log": "^1.0",
                 "app/media": "^1.0",
                 "app/platform": "^1.0",
                 "app/portfolio": "^1.0",
@@ -2122,6 +2142,10 @@
             ],
             "description": "Adds configuration to the system breadcrumbs.",
             "homepage": "https://www.drupal.org/project/easy_breadcrumb",
+            "keywords": [
+                "Actively maintained",
+                "Administration tools"
+            ],
             "support": {
                 "source": "https://git.drupalcode.org/project/easy_breadcrumb",
                 "issues": "https://www.drupal.org/project/issues/easy_breadcrumb"

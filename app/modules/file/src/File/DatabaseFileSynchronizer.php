@@ -7,6 +7,7 @@ namespace Drupal\app_file\File;
 use Drupal\app_contract\Contract\File\File;
 use Drupal\app_contract\Contract\File\FileSynchronizer;
 use Drupal\app_contract\Utils\PathHelper;
+use Drupal\app_file\Logging\FileSyncLog;
 use Drupal\Component\Datetime\TimeInterface;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Component\Uuid\UuidInterface;
@@ -34,31 +35,50 @@ final readonly class DatabaseFileSynchronizer implements FileSynchronizer {
   ) {}
 
   public function sync(string $path): ?File {
-    $normalized_path = PathHelper::normalizePath($path);
-    return UrlHelper::isExternal($normalized_path)
-      ? $this->handleExternalUrl($normalized_path)
-      : $this->syncInternal($normalized_path);
+    $log = FileSyncLog::start($path);
+
+    try {
+      $normalized_path = PathHelper::normalizePath($path);
+      $file = UrlHelper::isExternal($normalized_path)
+        ? $this->handleExternalUrl($normalized_path, $log)
+        : $this->syncInternal($normalized_path, $log);
+
+      if ($file instanceof File) {
+        $log->withFileId((int) $file->id());
+      }
+
+      return $file;
+    }
+    catch (\Throwable $exception) {
+      $log->withOutcome('exception')->withError($exception);
+      throw $exception;
+    }
+    finally {
+      $log->commit($this->logger);
+    }
   }
 
-  private function handleExternalUrl(string $url): null {
+  private function handleExternalUrl(string $url, FileSyncLog $log): null {
     // External URLs are not supported at the moment, as there is no need for
     // that. If you are interested in how to do this, check the following:
     // https://github.com/Druki-ru/website/blob/b40b30fccc2b3429424aea540d9804b27beed22e/web/modules/custom/druki/src/Repository/MediaImageRepository.php#L124-L126
-    $this->logger->debug('External URLs are not supported', ['url' => $url]);
+    $log->withOutcome('unsupported_external');
+
     return NULL;
   }
 
-  private function syncInternal(string $path): ?File {
+  private function syncInternal(string $path, FileSyncLog $log): ?File {
     $checksum = FileHelper::checksum($path);
     if (!$checksum) {
-      $this->logger->warning('Failed to calculate file checksum', ['path' => $path]);
+      $log->withOutcome('checksum_error');
+
       return NULL;
     }
 
-    return $this->findFileByChecksum($checksum, $path) ?? $this->saveToFile($path);
+    return $this->findFileByChecksum($checksum, $path, $log) ?? $this->saveToFile($path, $log);
   }
 
-  private function findFileByChecksum(string $checksum, string $source_path): ?File {
+  private function findFileByChecksum(string $checksum, string $source_path, FileSyncLog $log): ?File {
     $file_id = $this->findExistingFileId($checksum);
     if (!$file_id) {
       return NULL;
@@ -66,11 +86,13 @@ final readonly class DatabaseFileSynchronizer implements FileSynchronizer {
 
     $file = $this->getFileStorage()->load($file_id);
     if (!$file instanceof File) {
-      $this->logger->error('Missing file entity', ['fid' => $file_id]);
+      $log->withOutcome('missing_entity');
+
       return NULL;
     }
 
-    $this->ensurePhysicalFileExists($file, $source_path);
+    $this->ensurePhysicalFileExists($file, $source_path, $log);
+
     return $file;
   }
 
@@ -90,14 +112,15 @@ final readonly class DatabaseFileSynchronizer implements FileSynchronizer {
     return $this->entityTypeManager->getStorage('file');
   }
 
-  private function ensurePhysicalFileExists(File $file, string $source_path): void {
+  private function ensurePhysicalFileExists(File $file, string $source_path, FileSyncLog $log): void {
     $file_uri = $file->getFileUri();
     if (!$file_uri) {
-      $this->logger->error('File entity has empty URI', ['fid' => $file->id()]);
+      $log->withOutcome('empty_uri');
       return;
     }
 
     if (\file_exists($file_uri)) {
+      $log->withAction('reused');
       return;
     }
 
@@ -107,33 +130,27 @@ final readonly class DatabaseFileSynchronizer implements FileSynchronizer {
       options: FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS,
     );
     if (!$is_directory_prepared) {
-      $this->logger->error('Directory preparation failed', ['directory' => $destination_directory]);
+      $log->withOutcome('directory_error');
       return;
     }
 
-    $this->logger->info('Restoring missing file from source', [
-      'source' => $source_path,
-      'destination' => $file_uri,
-    ]);
     $result = $this->fileSystem->copy($source_path, $file_uri, FileExists::Replace);
-    if ($result) {
+    if (!$result) {
+      $log->withOutcome('copy_error');
       return;
     }
 
-    $this->logger->error('File copy failed', [
-      'source' => $source_path,
-      'destination' => $file_uri,
-    ]);
+    $log->withAction('restored');
   }
 
-  private function saveToFile(string $source_path): ?File {
+  private function saveToFile(string $source_path, FileSyncLog $log): ?File {
     $destination_directory = $this->prepareDestinationDirectory();
     $is_directory_prepared = $this->fileSystem->prepareDirectory(
       directory: $destination_directory,
       options: FileSystemInterface::CREATE_DIRECTORY | FileSystemInterface::MODIFY_PERMISSIONS,
     );
     if (!$is_directory_prepared) {
-      $this->logger->error('Directory preparation failed', ['directory' => $destination_directory]);
+      $log->withOutcome('directory_error');
       return NULL;
     }
 
@@ -143,7 +160,7 @@ final readonly class DatabaseFileSynchronizer implements FileSynchronizer {
       fileExists: FileExists::Error,
     );
     if (!\is_string($destination_uri)) {
-      $this->logger->error('Destination file URI is already exists', ['destination' => $destination_uri]);
+      $log->withOutcome('destination_exists');
       return NULL;
     }
 
@@ -155,6 +172,8 @@ final readonly class DatabaseFileSynchronizer implements FileSynchronizer {
     $file->setMimeType($this->mimeTypeGuesser->guessMimeType($destination_uri));
     $file->setPermanent();
     $file->save();
+
+    $log->withAction('created');
 
     return $file;
   }

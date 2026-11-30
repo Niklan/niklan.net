@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Drupal\app_blog\Command;
 
+use Drupal\app_blog\Logging\SyncRunLog;
 use Drupal\app_blog\Sync\ArticleSynchronizer;
 use Drupal\app_blog\Sync\Domain\SyncContext;
 use Drupal\app_platform\Console\Log\ConsoleLogger;
 use Drupal\Core\Cache\CacheTagsInvalidatorInterface;
 use Drupal\Core\Site\Settings;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -55,7 +57,9 @@ final class Sync extends Command {
 
   protected function execute(InputInterface $input, OutputInterface $output): int {
     $output->writeln('Start syncing...');
-    $logger = new ConsoleLogger($this->logger, $output);
+    // Progress goes to the console only; the run and the articles are written
+    // as wide logs to the channel logger.
+    $progress = new ConsoleLogger(new NullLogger(), $output);
 
     $content_root = Settings::get('content_directory');
     \assert(\is_string($content_root));
@@ -68,11 +72,25 @@ final class Sync extends Command {
       default => $source_uri,
     };
 
-    $context = new SyncContext($working_directory, $content_root, $logger);
-    $context->setForceStatus((bool) $input->getOption('force'));
-    $context->setRemoveMissing((bool) $input->getOption('remove-missing'));
-    $this->articleSynchronizer->sync($context);
-    $this->cacheTagsInvalidator->invalidateTags([self::CACHE_TAG]);
+    $force = (bool) $input->getOption('force');
+    $remove_missing = (bool) $input->getOption('remove-missing');
+
+    $log = SyncRunLog::start($working_directory, force: $force, remove_missing: $remove_missing);
+    try {
+      $context = new SyncContext($working_directory, $content_root, $progress);
+      $context->setForceStatus($force);
+      $context->setRemoveMissing($remove_missing);
+      $result = $this->articleSynchronizer->sync($context);
+      $this->cacheTagsInvalidator->invalidateTags([self::CACHE_TAG]);
+      $log->withResult($result)->withOutcome('success');
+    }
+    catch (\Throwable $exception) {
+      $log->withOutcome('exception')->withDetailedError($exception);
+      throw $exception;
+    }
+    finally {
+      $log->commit($this->logger);
+    }
 
     return self::SUCCESS;
   }

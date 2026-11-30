@@ -9,6 +9,7 @@ use Drupal\app_contract\Contract\Media\MediaRepository;
 use Drupal\app_contract\Contract\Media\MediaSynchronizer;
 use Drupal\app_contract\Utils\PathHelper;
 use Drupal\app_contract\Utils\YouTubeHelper;
+use Drupal\app_media\Logging\MediaSyncLog;
 use Drupal\Component\Utility\UrlHelper;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\file\FileInterface;
@@ -29,55 +30,72 @@ final readonly class DatabaseMediaSynchronizer implements MediaSynchronizer {
   ) {}
 
   public function sync(string $path, array $extra = []): ?MediaInterface {
-    $normalized_path = PathHelper::normalizePath($path);
-    // First handle special cases like YouTube.
-    $media = $this->handleSpecialProviders($normalized_path, $extra);
-    if ($media) {
+    $log = MediaSyncLog::start($path);
+
+    try {
+      $normalized_path = PathHelper::normalizePath($path);
+      // First handle special cases like YouTube.
+      $media = $this->handleSpecialProviders($normalized_path, $extra, $log);
+      if (!$media instanceof MediaInterface) {
+        $media = UrlHelper::isExternal($normalized_path)
+          ? $this->handleExternalUrl($normalized_path, $extra, $log)
+          : $this->handleInternalPath($normalized_path, $extra, $log);
+      }
+
+      if ($media instanceof MediaInterface) {
+        $log->withMediaId((int) $media->id())->withMediaType($media->bundle());
+      }
+
+      return $media;
+    }
+    catch (\Throwable $exception) {
+      $log->withOutcome('exception')->withError($exception);
+      throw $exception;
+    }
+    finally {
+      $log->commit($this->logger);
+    }
+  }
+
+  private function handleSpecialProviders(string $url, array $extra, MediaSyncLog $log): ?MediaInterface {
+    // Currently only supports YouTube.
+    if (YouTubeHelper::isYouTubeUrl($url)) {
+      return $this->syncYouTubeMedia($url, $extra, $log);
+    }
+    return NULL;
+  }
+
+  private function handleExternalUrl(string $url, array $extra, MediaSyncLog $log): ?MediaInterface {
+    $file = $this->fileSynchronizer->sync($url);
+    if ($file) {
+      return $this->resolveMediaForFile($file, $extra, $log);
+    }
+
+    $log->withOutcome('unsupported_external');
+    return NULL;
+  }
+
+  private function handleInternalPath(string $path, array $extra, MediaSyncLog $log): ?MediaInterface {
+    $file = $this->fileSynchronizer->sync($path);
+    return $file ? $this->resolveMediaForFile($file, $extra, $log) : NULL;
+  }
+
+  private function resolveMediaForFile(FileInterface $file, array $extra, MediaSyncLog $log): ?MediaInterface {
+    $media = $this->mediaRepository->findByFile($file);
+    if ($media instanceof MediaInterface) {
+      $log->withAction('reused');
       return $media;
     }
 
-    return UrlHelper::isExternal($normalized_path)
-      ? $this->handleExternalUrl($normalized_path, $extra)
-      : $this->handleInternalPath($normalized_path, $extra);
+    return $this->createMediaForFile($file, $extra, $log);
   }
 
-  private function handleSpecialProviders(string $url, array $extra): ?MediaInterface {
-    // Currently only supports YouTube.
-    if (YouTubeHelper::isYouTubeUrl($url)) {
-      return $this->syncYouTubeMedia($url, $extra);
-    }
-    return NULL;
-  }
-
-  private function handleExternalUrl(string $url, array $extra): ?MediaInterface {
-    $file = $this->fileSynchronizer->sync($url);
-    if ($file) {
-      return $this->resolveMediaForFile($file, $extra);
-    }
-
-    $this->logger->warning('Unsupported external URL', ['url' => $url]);
-    return NULL;
-  }
-
-  private function handleInternalPath(string $path, array $extra): ?MediaInterface {
-    $file = $this->fileSynchronizer->sync($path);
-    return $file ? $this->resolveMediaForFile($file, $extra) : NULL;
-  }
-
-  private function resolveMediaForFile(FileInterface $file, array $extra): ?MediaInterface {
-    $media = $this->mediaRepository->findByFile($file);
-    return $media ?? $this->createMediaForFile($file, $extra);
-  }
-
-  private function createMediaForFile(FileInterface $file, array $extra): ?MediaInterface {
+  private function createMediaForFile(FileInterface $file, array $extra, MediaSyncLog $log): ?MediaInterface {
     $mime_type = $file->getMimeType() ?? '';
     $media_type = $this->determineMediaType($mime_type);
 
     if (!$mime_type || !$media_type) {
-      $this->logger->warning('Unsupported file type', [
-        'mime' => $mime_type,
-        'file' => $file->id(),
-      ]);
+      $log->withOutcome('unsupported_type')->withMime($mime_type)->withFileId((int) $file->id());
       return NULL;
     }
 
@@ -86,6 +104,8 @@ final readonly class DatabaseMediaSynchronizer implements MediaSynchronizer {
     $media->set($source_field, $file);
     $media->setName($extra['title'] ?? $file->getFilename());
     $media->save();
+
+    $log->withAction('created');
 
     return $media;
   }
@@ -105,10 +125,10 @@ final readonly class DatabaseMediaSynchronizer implements MediaSynchronizer {
     };
   }
 
-  private function syncYouTubeMedia(string $url, array $extra): ?MediaInterface {
+  private function syncYouTubeMedia(string $url, array $extra, MediaSyncLog $log): ?MediaInterface {
     $video_id = YouTubeHelper::extractVideoId($url);
     if (!$video_id) {
-      $this->logger->warning('Invalid YouTube URL', ['url' => $url]);
+      $log->withOutcome('invalid_youtube_url');
       return NULL;
     }
 
@@ -118,6 +138,7 @@ final readonly class DatabaseMediaSynchronizer implements MediaSynchronizer {
 
     $media = $this->mediaRepository->findBySourceField($media_type, $source_field, $standard_url);
     if ($media) {
+      $log->withAction('reused');
       return $media;
     }
 
@@ -125,6 +146,8 @@ final readonly class DatabaseMediaSynchronizer implements MediaSynchronizer {
     $media->set($source_field, $standard_url);
     $media->setName($extra['title'] ?? "YouTube: $video_id");
     $media->save();
+
+    $log->withAction('created');
 
     return $media;
   }
