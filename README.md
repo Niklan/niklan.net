@@ -109,11 +109,18 @@ $settings['app_log_browser_limit'] = 30;
 
 Run `drush cr` after toggling: cached pages keep the previous decision about
 loading the script. The script reports uncaught errors, unhandled rejections,
-failed resources, Chromium deprecation/intervention reports, `console.warn()`
-and `console.error()`, and failed Drupal AJAX requests. A page sends at most 20
-distinct events. The endpoint answers `204` when accepted, `400` for an invalid
-payload, `413` above 16 KB, `404` while disabled and `429` with `Retry-After`
-when rate limited. Check it from the command line:
+failed resources (including fonts), Chromium deprecation/intervention reports,
+`console.warn()` and `console.error()`, failed Drupal AJAX requests and slow
+pages (`LCP`, `CLS`, `INP`, long tasks above their thresholds). Every report
+carries the last 20 actions of the page — clicks as XPath, requests as
+`METHOD /path status`, navigation and console warnings — so the story before a
+failure is visible without reproducing it.
+
+A tab session sends at most 20 distinct events; the fingerprints are kept in
+`sessionStorage`, so the same problem is not reported again after navigation.
+The endpoint answers `204` when accepted, `400` for an invalid payload, `413`
+above 32 KB, `404` while disabled and `429` with `Retry-After` when rate
+limited. Check it from the command line:
 
 ```bash
 curl -i -X POST https://niklan.net/api/log/browser \
@@ -125,13 +132,22 @@ The answer is `HTTP/1.1 204 No Content` with the script enabled and
 `HTTP/1.1 404 Not Found` when it is off.
 
 Email addresses and the values of token-, key-, password-, secret-, session-
-and code-like parameters are masked before logging. Free-form messages and
-stack traces are not otherwise filtered, so treat this channel as personal data.
+and code-like parameters are masked before logging, in the browser and again
+on the server — in messages, URLs, the referrer, the page query and breadcrumb
+details. Free-form text is not otherwise filtered, so treat this channel as
+personal data.
 
 Every record carries `extra.request_id` (also returned in the `X-Request-Id`
 header and in `Server-Timing`) and `extra.app_version`, so a browser report can
 be matched with the server request that served the page and with the release
-that produced it.
+that produced it. The entry itself follows the wide-log convention: fixed
+`operation: browser_report`, the report type as `kind`, and an empty `message`
+for a slow page — the metric is a field (`browser.metric`, `browser.metric_value`),
+not a generated label. The `browser` context also holds `session_id` (a random
+id of the tab), `fingerprint`, `previous_request_id` (the last response that
+changed the page in place), device details and `breadcrumbs`. A slow page is
+logged at notice level, everything else below an uncaught error at warning or
+lower.
 
 ## 🧬 Quality Tools
 

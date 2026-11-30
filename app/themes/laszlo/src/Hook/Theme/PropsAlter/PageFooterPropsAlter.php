@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Drupal\laszlo\Hook\Theme\PropsAlter;
 
-use Drupal\app_contract\Contract\Console\Git;
+use Drupal\app_contract\Contract\Release\GitReleaseProvider;
+use Drupal\app_platform\Release\ContentReleaseProvider;
 use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
 use Drupal\Core\Site\Settings;
 use Symfony\Component\DependencyInjection\ContainerInterface;
@@ -13,64 +14,42 @@ final readonly class PageFooterPropsAlter implements ContainerInjectionInterface
 
   #[\Override]
   public static function create(ContainerInterface $container): self {
-    $git = $container->get(Git::class);
-    \assert($git instanceof Git);
+    $app_release = $container->get(GitReleaseProvider::class);
+    \assert($app_release instanceof GitReleaseProvider);
+    $content_release = $container->get(ContentReleaseProvider::class);
+    \assert($content_release instanceof ContentReleaseProvider);
 
-    return new self($git);
+    return new self($app_release, $content_release);
   }
 
   public function __construct(
-    private Git $git,
+    private GitReleaseProvider $appReleaseProvider,
+    private ContentReleaseProvider $contentReleaseProvider,
   ) {}
 
   public function __invoke(array $props): array {
-    $content_directory = Settings::get('content_directory');
-    \assert(\is_string($content_directory));
     $content_repository_url = Settings::get('content_repository_url');
     \assert(\is_string($content_repository_url));
     $website_repository_url = Settings::get('website_repository_url');
     \assert(\is_string($website_repository_url));
 
     $props['versions'] = [
-      'content' => $this->buildVersionInfo(
-        repository_path: $content_directory,
-        repository_url: $content_repository_url,
-      ),
-      'website' => $this->buildVersionInfo(
-        repository_path: \DRUPAL_ROOT,
-        repository_url: $website_repository_url,
-      ),
+      'content' => $this->buildVersionInfo($this->contentReleaseProvider, $content_repository_url),
+      'website' => $this->buildVersionInfo($this->appReleaseProvider, $website_repository_url),
     ];
 
     return $props;
   }
 
-  private function buildVersionInfo(string $repository_path, string $repository_url): array {
-    $commit_id = $this->getCommitId($repository_path);
-    $version = $this->getVersion($repository_path);
+  private function buildVersionInfo(GitReleaseProvider $provider, string $repository_url): array {
+    $commit_id = $provider->commitId() ?? '';
 
     return [
       'commit_id' => $commit_id,
       'commit_id_short' => \substr($commit_id, 0, 7),
-      'version' => $version,
+      'version' => $provider->version() ?? '',
       'source_url' => "$repository_url/tree/$commit_id",
     ];
-  }
-
-  private function getVersion(string $repository_path): string {
-    $process = $this->git->describeTags($repository_path);
-    $process->run();
-
-    return \rtrim($process->getOutput());
-  }
-
-  private function getCommitId(string $repository_path): string {
-    $process = $this->git->getLastCommitId($repository_path);
-    $process->run();
-    $commit_id = $process->getOutput();
-    $commit_id = \trim($commit_id);
-
-    return \str_replace('"', '', $commit_id);
   }
 
 }

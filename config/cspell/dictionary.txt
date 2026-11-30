@@ -60,3 +60,5 @@ okhttp
 pagespeed
 scrapy
 sessionid
+
+longtask

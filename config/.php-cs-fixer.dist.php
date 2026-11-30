@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\PhpCsFixer\Fixer\AttributeArgumentsFixer;
 use App\PhpCsFixer\Fixer\ChainedMethodCallFixer;
 use App\PhpCsFixer\Fixer\NamingConventionFixer;
 use PhpCsFixer\Config;
@@ -9,6 +10,7 @@ use PhpCsFixer\Finder;
 use PhpCsFixer\Runner\Parallel\ParallelConfigFactory;
 
 require_once __DIR__ . '/php-cs-fixer/Fixer/AbstractFixer.php';
+require_once __DIR__ . '/php-cs-fixer/Fixer/AttributeArgumentsFixer.php';
 require_once __DIR__ . '/php-cs-fixer/Fixer/NamingConventionFixer.php';
 require_once __DIR__ . '/php-cs-fixer/Fixer/ChainedMethodCallFixer.php';
 
@@ -23,11 +25,13 @@ return (new Config())
   ->setIndent('  ')
   ->setFinder($finder)
   ->registerCustomFixers([
+    new AttributeArgumentsFixer(),
     new NamingConventionFixer(),
     new ChainedMethodCallFixer(),
   ])
   ->setRules([
     // Custom fixers.
+    'App/attribute_arguments_multiline' => ['line_length' => 80],
     'App/naming_convention' => TRUE,
     'App/chained_method_call_head' => TRUE,
 

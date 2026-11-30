@@ -20,7 +20,11 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-#[AsCommand(name: 'app:blog:sync', description: 'Sync blog articles.', aliases: ['niklan:blog:sync'])]
+#[AsCommand(
+  name: 'app:blog:sync',
+  description: 'Sync blog articles.',
+  aliases: ['niklan:blog:sync'],
+)]
 final class Sync extends Command {
 
   public const string CACHE_TAG = 'app_blog:content_sync';
