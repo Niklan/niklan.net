@@ -22,6 +22,12 @@
 
   const setLabel = (button, text) => {
     getLabel(button).textContent = text;
+
+    // The header button hides its label on narrow screens, so its accessible
+    // name has to follow the visible text rather than the initial template.
+    if (button.querySelector('[data-copy-label]')) {
+      button.setAttribute('aria-label', text);
+    }
   };
 
   const resetButtonState = (button) => {

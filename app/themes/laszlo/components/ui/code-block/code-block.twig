@@ -11,29 +11,6 @@
 {% do attributes.setAttribute('data-collapsed-height', 415) %}
 
 {% set language_key = language|default('')|lower %}
-{% set language_names = {
-  bash: 'Bash',
-  console: 'Bash',
-  css: 'CSS',
-  html: 'HTML',
-  javascript: 'JS',
-  js: 'JS',
-  json: 'JSON',
-  markdown: 'MD',
-  md: 'MD',
-  php: 'PHP',
-  py: 'Python',
-  python: 'Python',
-  sh: 'Bash',
-  shell: 'Bash',
-  sql: 'SQL',
-  ts: 'TS',
-  twig: 'Twig',
-  typescript: 'TS',
-  xml: 'XML',
-  yaml: 'YAML',
-  yml: 'YAML',
-} %}
 {% set language_icons = {
   bash: 'language-bash',
   console: 'language-bash',
@@ -62,29 +39,27 @@
     <div class="code-block__bar">
       <div class="code-block__lang">
         <span class="code-block__lang-icon">{{ icon('laszlo', language_icons[language_key] ?? 'code') }}</span>
-        {% if language_key %}
-          <span class="code-block__lang-name">{{ language_names[language_key] ?? language|upper }}</span>
-        {% endif %}
         {# The Markdown info string header is the snippet's file name in most
-         * articles, so it follows the language as secondary metadata instead
-         * of taking a full line above the code. #}
+         * articles, so it follows the language icon as secondary metadata
+         * instead of taking a full line above the code. #}
         {% if heading %}
-          {% if language_key %}
-            <span class="code-block__lang-divider" aria-hidden="true">·</span>
-          {% endif %}
           <span class="code-block__lang-file" title="{{ heading }}">{{ heading }}</span>
         {% endif %}
       </div>
       <div class="code-block__actions">
-        <button type="button" class="code-block__action code-block__action--copy" data-code-copy data-copied="false">
+        <button type="button" class="code-block__action code-block__action--copy" data-code-copy data-copied="false" aria-label="{% trans %}Copy{% endtrans %}">
           <span class="code-block__action-icon code-block__action-icon--copy">{{ icon('laszlo', 'copy-outline') }}</span>
           <span class="code-block__action-icon code-block__action-icon--check">{{ icon('laszlo', 'check') }}</span>
           <span class="code-block__action-label" data-copy-label>{% trans %}Copy{% endtrans %}</span>
         </button>
+        <button type="button" class="code-block__action" data-code-download data-filename="{{ heading }}" aria-label="{% trans %}Download{% endtrans %}">
+          <span class="code-block__action-icon">{{ icon('laszlo', 'download') }}</span>
+          <span class="code-block__action-label">{% trans %}Download{% endtrans %}</span>
+        </button>
         <span class="code-block__divider" aria-hidden="true"></span>
         <button type="button" class="code-block__action" data-code-toggle aria-expanded="false" hidden>
-          <span class="code-block__action-icon">{{ icon('laszlo', 'unfold-more') }}</span>
-          <span class="code-block__action-label" data-toggle-label>{% trans %}Expand{% endtrans %}</span>
+          <span class="code-block__action-icon code-block__action-icon--expand">{{ icon('laszlo', 'unfold-more') }}</span>
+          <span class="code-block__action-icon code-block__action-icon--collapse">{{ icon('laszlo', 'unfold-less') }}</span>
         </button>
       </div>
     </div>

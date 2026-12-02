@@ -7,6 +7,34 @@
     observerRootMargin: '200px 0px'
   };
 
+  // Markdown info strings carry file names ("dummy.module") as often as human
+  // labels ("Drupal 8"), so only the former can name the downloaded file.
+  const FILENAME_PATTERN = /^\S+\.[A-Za-z0-9]{1,10}$/;
+  const DEFAULT_EXTENSION = 'txt';
+  const EXTENSIONS = {
+    bash: 'sh',
+    console: 'sh',
+    sh: 'sh',
+    shell: 'sh',
+    css: 'css',
+    html: 'html',
+    javascript: 'js',
+    js: 'js',
+    json: 'json',
+    markdown: 'md',
+    md: 'md',
+    php: 'php',
+    py: 'py',
+    python: 'py',
+    sql: 'sql',
+    ts: 'ts',
+    twig: 'twig',
+    typescript: 'ts',
+    xml: 'xml',
+    yaml: 'yml',
+    yml: 'yml'
+  };
+
   const getConfig = (block) => ({
     collapsedClass: block.dataset.collapsedClass || DEFAULT_CONFIG.collapsedClass,
     collapsedHeight: parseInt(
@@ -22,7 +50,6 @@
   const getElements = (block) => ({
     code: block.querySelector('[data-code]'),
     toggle: block.querySelector('[data-code-toggle]'),
-    label: block.querySelector('[data-toggle-label]'),
     fade: block.querySelector('.code-block__fade')
   });
 
@@ -36,32 +63,80 @@
     );
   };
 
-  // Expanding reveals the whole block: the fade is gone, so the control that
-  // was tied to it goes away too. The code is never collapsed back.
-  const expand = (block, elements) => {
+  // The button is icon-only, so the accessible name carries what the label
+  // used to say: how much is hidden, then what the click does.
+  const setExpanded = (block, elements, expanded) => {
     const { collapsedClass } = getConfig(block);
 
-    block.classList.remove(collapsedClass);
-    elements.toggle.hidden = true;
-  };
+    block.classList.toggle(collapsedClass, !expanded);
+    // The toggle ships hidden because only tall blocks ever need it.
+    elements.toggle.hidden = false;
+    elements.toggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
 
-  const prepareCollapsed = (block, elements) => {
-    const { collapsedClass } = getConfig(block);
+    if (expanded) {
+      elements.toggle.setAttribute(
+        'aria-label',
+        Drupal.t('Collapse code block')
+      );
+      return;
+    }
+
     const label = Drupal.formatPlural(
       elements.hiddenLines,
       '@count more line',
       '@count more lines'
     );
 
-    block.classList.add(collapsedClass);
-    elements.toggle.hidden = false;
-    elements.toggle.setAttribute('aria-expanded', 'false');
-    // The accessible name keeps the visible label, as voice control expects.
     elements.toggle.setAttribute(
       'aria-label',
       `${label}. ${Drupal.t('Expand code block')}`
     );
-    elements.label.textContent = label;
+
+    // Collapsing from deep inside the block leaves the header above the
+    // viewport, so the page would look like it jumped for no reason.
+    if (block.getBoundingClientRect().top < 0) {
+      block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const getDownloadName = (block) => {
+    const button = block.querySelector('[data-code-download]');
+    const heading = (button?.dataset.filename || '').trim();
+
+    if (heading && FILENAME_PATTERN.test(heading)) {
+      return heading.split('/').pop();
+    }
+
+    const language = block.querySelector('[data-code]')?.closest('pre')?.dataset
+      .language;
+    const extension = EXTENSIONS[(language || '').toLowerCase()];
+
+    return `snippet.${extension || DEFAULT_EXTENSION}`;
+  };
+
+  // The snippet only exists as markup, so it is rebuilt into a file on click
+  // instead of being fetched from a URL.
+  const downloadCode = (block) => {
+    const code = block.querySelector('[data-code]');
+
+    if (!code) {
+      return;
+    }
+
+    const url = URL.createObjectURL(
+      new Blob([code.textContent], { type: 'text/plain;charset=utf-8' })
+    );
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = getDownloadName(block);
+    link.hidden = true;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    // The click reads the URL synchronously; revoking it later is safer in
+    // Safari, which may still be resolving the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleIntersection = (block, entries) => {
@@ -72,7 +147,7 @@
         observer?.unobserve(block);
 
         const elements = getElements(block);
-        if (!elements.code || !elements.toggle || !elements.label) {
+        if (!elements.code || !elements.toggle) {
           return;
         }
 
@@ -80,8 +155,8 @@
           getConfig(block);
         const contentHeight = elements.code.scrollHeight;
 
-        // Short blocks have no fade, so they get neither the counter nor the
-        // expand control: only the header with copy stays.
+        // Short blocks have no fade, so they get neither the collapse control
+        // nor the toggle: only the header with copy and download stays.
         if (contentHeight - buttonMargin <= collapsedHeight) {
           block.classList.remove(collapsedClass);
           elements.toggle.hidden = true;
@@ -89,21 +164,25 @@
         }
 
         elements.hiddenLines = countHiddenLines(block, elements);
-        prepareCollapsed(block, elements);
+        setExpanded(block, elements, false);
 
         elements.toggle.addEventListener('click', () => {
-          expand(block, elements);
+          setExpanded(block, elements, block.classList.contains(collapsedClass));
         });
 
         // The fade opens the code as well: the header control is not the only
         // way in, and the hint stays free of extra text.
         elements.fade?.addEventListener('click', () => {
-          expand(block, elements);
+          setExpanded(block, elements, true);
         });
       });
   };
 
   const initCodeBlock = (block) => {
+    const download = block.querySelector('[data-code-download]');
+
+    download?.addEventListener('click', () => downloadCode(block));
+
     const observer = new IntersectionObserver(
       (entries) => handleIntersection(block, entries),
       { rootMargin: DEFAULT_CONFIG.observerRootMargin }

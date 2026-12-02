@@ -498,6 +498,9 @@ msgstr "Копировать"
 msgid "Copied!"
 msgstr "Скопировано!"
 
+msgid "Download"
+msgstr "Скачать"
+
 msgid "Expand"
 msgstr "Развернуть"
 
