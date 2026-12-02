@@ -1,10 +1,15 @@
 @layer component.ui {
   .code-block {
     --collapse-height: 415px;
-    /* The bar sits darker than the code surface, like an editor tab strip. */
+    /* How far above the cut the code starts dissolving; shared by the mask and
+     * the click target so both cover the same area. */
+    --fade-height: 140px;
+    /* The bar follows the VS Code tab strip, so it is offset from the code
+     * surface instead of matching it: darker in the light theme, a touch
+     * lighter in the dark one. */
     --_bar-background: light-dark(
       var(--color-surface-container),
-      rgb(16 16 16)
+      rgb(37 38 38)
     );
     --_code-background: light-dark(
       var(--color-surface-container-lowest),
@@ -29,7 +34,7 @@
     background: var(--_code-background);
   }
 
-  /* Header with language, copy and expand/collapse. */
+  /* Header with the file name, copy, download and expand/collapse. */
   .code-block__bar {
     display: flex;
     align-items: center;
@@ -60,32 +65,15 @@
     height: 100%;
   }
 
-  .code-block__lang-name {
-    overflow: hidden;
-    flex: none;
-    white-space: nowrap;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    text-overflow: ellipsis;
-    color: var(--color-on-surface-variant);
-    font: 600 11px/1 var(--font-monospace);
-  }
-
-  /* Secondary metadata: the file name sits next to the language as a dimmed
-   * label — enough contrast to read, not enough to rival the language. */
-  .code-block__lang-divider {
-    flex: none;
-    color: color-mix(in sRGB, var(--color-on-surface-variant), transparent 35%);
-    font: 400 12px/1 var(--font-monospace);
-  }
-
+  /* The file name is the only text in the header, so it carries the weight the
+   * language label used to have. */
   .code-block__lang-file {
     overflow: hidden;
     min-width: 0;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: color-mix(in sRGB, var(--color-on-surface-variant), transparent 18%);
-    font: 400 12px/1 var(--font-monospace);
+    color: var(--color-on-surface-variant);
+    font: 600 12px/1 var(--font-monospace);
   }
 
   .code-block__actions {
@@ -135,18 +123,6 @@
     color: light-dark(rgb(21 128 61), rgb(74 222 128));
   }
 
-  /* The label swaps between states, so widths are reserved to keep the header
-   * from jumping when the text changes. */
-  .code-block__action--copy {
-    justify-content: center;
-    min-width: 128px;
-  }
-
-  [data-code-toggle] {
-    justify-content: center;
-    min-width: 116px;
-  }
-
   .code-block__action-icon {
     display: flex;
     flex: none;
@@ -184,6 +160,19 @@
     display: flex;
   }
 
+  /* Icon states: expand -> collapse. */
+  .code-block__action-icon--collapse {
+    display: none;
+  }
+
+  .code-block__action[aria-expanded="true"] .code-block__action-icon--expand {
+    display: none;
+  }
+
+  .code-block__action[aria-expanded="true"] .code-block__action-icon--collapse {
+    display: flex;
+  }
+
   /* Code area. */
   .code-block__main {
     position: relative;
@@ -201,32 +190,51 @@
     max-height: var(--collapse-height);
   }
 
+  /* The code dissolves into the frame instead of sitting under a gradient
+   * panel: the panel kept the last lines bright and then covered them in a
+   * band, which read as a hard cut rather than "there is more below". */
+  .code-block--collapsed .code-block__main {
+    mask-image: linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--fade-height)),
+      transparent 100%
+    );
+  }
+
+  /* Invisible click target over the faded area; the fade itself is the mask
+   * above, so no background is painted here. */
   .code-block__fade {
     position: absolute;
     z-index: 1;
     right: 0;
     bottom: 0;
     left: 0;
-    overflow: hidden;
-    height: 100px;
-    transition: opacity 0.2s;
+    height: var(--fade-height);
     pointer-events: none;
+  }
+
+  /* The hover wash brightens the same area the mask fades out, with the same
+   * direction, so it grows out of the code instead of flashing a rectangle. */
+  .code-block__fade::before {
+    position: absolute;
+    content: "";
+    inset: 0;
+    transition: opacity 0.2s ease;
     opacity: 0;
     background: linear-gradient(
       to bottom,
-      color-mix(in sRGB, var(--_code-background), transparent 100%) 0%,
-      color-mix(in sRGB, var(--_code-background), transparent 85%) 25%,
-      color-mix(in sRGB, var(--_code-background), transparent 60%) 50%,
-      color-mix(in sRGB, var(--_code-background), transparent 20%) 70%,
-      var(--_code-background) 80%,
-      var(--_code-background) 100%
+      color-mix(in sRGB, var(--color-on-surface), transparent 100%) 0%,
+      color-mix(in sRGB, var(--color-on-surface), transparent 88%) 100%
     );
   }
 
   .code-block--collapsed .code-block__fade {
     cursor: pointer;
     pointer-events: auto;
-    opacity: 1;
+
+    &:hover::before {
+      opacity: 1;
+    }
   }
 
   .code-block__highlighted {
@@ -241,16 +249,15 @@
   }
 
   @media (max-width: 640px) {
-    .code-block__action[data-code-copy] .code-block__action-label {
+    /* Narrow screens keep the actions but drop their labels: the icons carry
+     * the meaning, the accessible name comes from aria-label. */
+    .code-block__action-label {
       display: none;
     }
 
-    .code-block__action--copy {
+    .code-block__action {
       min-width: 0;
-    }
-
-    [data-code-toggle] {
-      min-width: 0;
+      padding: 0 8px;
     }
   }
 }

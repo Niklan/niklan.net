@@ -54,7 +54,7 @@
     --color-surface-container-low: light-dark(rgb(248 249 250), rgb(24 24 24));
     --color-surface-container: light-dark(rgb(245 246 247), rgb(32 32 32));
     --color-surface-container-high: light-dark(rgb(241 243 245), rgb(42 42 42));
-    --color-code-background: light-dark(rgb(241 243 245), rgb(32 32 32));
+    --color-code-background: light-dark(rgb(241 243 245), rgb(30 30 30));
     --color-surface-container-highest: light-dark(
       rgb(237 239 241),
       rgb(52 52 52)
