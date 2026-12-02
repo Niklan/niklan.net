@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Drupal\app_platform\Llms\Middleware;
 
+use Drupal\app_platform\Logging\LlmsRequestLog;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -22,24 +23,30 @@ final readonly class LlmsRequestLogger implements HttpKernelInterface {
 
   #[\Override]
   public function handle(Request $request, int $type = self::MAIN_REQUEST, bool $catch = TRUE): Response {
-    $started_at = \microtime(as_float: TRUE);
+    $log = LlmsRequestLog::start($request);
+    $is_llms = $type === self::MAIN_REQUEST && $request->getRequestFormat() === 'llms';
 
-    $response = $this->httpKernel->handle($request, $type, $catch);
+    try {
+      $response = $this->httpKernel->handle($request, $type, $catch);
 
-    if ($type === self::MAIN_REQUEST && $request->getRequestFormat() === 'llms') {
-      $this->logger->info('LLMS request', [
-        'path' => $request->getPathInfo(),
-        'query' => $request->server->get('QUERY_STRING', ''),
-        'ip' => $request->getClientIp(),
-        'user_agent' => $request->headers->get('User-Agent', ''),
-        'referer' => $request->headers->get('Referer', ''),
-        'status' => $response->getStatusCode(),
-        'cache' => $response->headers->get('X-Drupal-Cache', 'NONE'),
-        'duration_ms' => \round((\microtime(as_float: TRUE) - $started_at) * 1000, 2),
-      ]);
+      if ($is_llms) {
+        $log->withResponse(
+          status: $response->getStatusCode(),
+          cache: (string) $response->headers->get('X-Drupal-Cache', 'NONE'),
+        );
+      }
+
+      return $response;
     }
-
-    return $response;
+    catch (\Throwable $exception) {
+      $log->withOutcome('exception')->withError($exception);
+      throw $exception;
+    }
+    finally {
+      if ($is_llms) {
+        $log->commit($this->logger);
+      }
+    }
   }
 
 }

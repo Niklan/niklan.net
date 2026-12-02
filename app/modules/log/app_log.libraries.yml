@@ -1,0 +1,20 @@
+browser:
+  js:
+    # Order matters: every script uses what the previous ones put into the
+    # Drupal.appLog namespace.
+    assets/js/browser/Config.js: {}
+    assets/js/browser/Text.js: {}
+    assets/js/browser/SessionStore.js: {}
+    assets/js/browser/Breadcrumbs.js: {}
+    assets/js/browser/PageContext.js: {}
+    assets/js/browser/Quota.js: {}
+    assets/js/browser/Reporter.js: {}
+    assets/js/browser/WatchErrors.js: {}
+    assets/js/browser/WatchConsole.js: {}
+    assets/js/browser/WatchActions.js: {}
+    assets/js/browser/WatchPerformance.js: {}
+    # Starts everything above: keep it last.
+    assets/js/browser.js: {}
+  dependencies:
+    - core/drupal
+    - core/drupalSettings

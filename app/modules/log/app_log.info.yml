@@ -1,0 +1,10 @@
+name: 'App: Log'
+description: 'Browser logging, request correlation and release stamping for log records.'
+type: module
+core_version_requirement: ^11
+container_rebuild_required: false
+package: App/Integration
+dependencies:
+  - app_contract:app_contract
+  - app_platform:app_platform
+  - drupal:system

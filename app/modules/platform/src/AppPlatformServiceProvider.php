@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Drupal\app_platform;
 
 use Drupal\app_contract\Contract\Console\Git;
+use Drupal\app_contract\Contract\Release\GitReleaseProvider;
+use Drupal\app_contract\Contract\RequestId\RequestIdProvider;
 use Drupal\app_contract\Contract\SiteMap\SiteMapBuilder;
 use Drupal\app_platform\Console\Process\ProcessGit;
 use Drupal\app_platform\Console\Process\ProcessTerminal;
@@ -29,10 +31,17 @@ use Drupal\app_platform\Pager\InvalidPageNotFound;
 use Drupal\app_platform\Pager\PageNumberPathProcessor;
 use Drupal\app_platform\Pager\PageSuffixTitleResolver;
 use Drupal\app_platform\Pager\RangeCheckedPagerManager;
+use Drupal\app_platform\Release\AppReleaseProvider;
+use Drupal\app_platform\Release\ContentReleaseProvider;
+use Drupal\app_platform\Release\GitReleaseReader;
+use Drupal\app_platform\RequestId\RequestIdMiddleware;
+use Drupal\app_platform\RequestId\RequestIdResolver;
 use Drupal\app_platform\SiteMap\Structure\SiteMapManager;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceProviderInterface;
+use Drupal\Core\Site\Settings;
 use Symfony\Component\DependencyInjection\ChildDefinition;
+use Symfony\Component\DependencyInjection\Reference;
 
 final readonly class AppPlatformServiceProvider implements ServiceProviderInterface {
 
@@ -49,10 +58,30 @@ final readonly class AppPlatformServiceProvider implements ServiceProviderInterf
       ->addTag('http_middleware', ['priority' => 201]);
     $autowire(ErrorPageDetector::class);
 
+    // Request id.
+    $autowire(RequestIdResolver::class);
+    $container->setAlias(RequestIdProvider::class, RequestIdResolver::class)->setPublic(boolean: TRUE);
+    // The inner kernel is prepended by Drupal's StackedKernelPass, which does
+    // not mix with autowiring.
+    $container
+      ->register(RequestIdMiddleware::class)
+      ->addArgument(new Reference(RequestIdResolver::class))
+      ->addTag('http_middleware', ['priority' => 250]);
+
     // Console.
     $container->autowire('app_platform.process.terminal', ProcessTerminal::class)->setPublic(boolean: TRUE);
     $autowire(ProcessGit::class);
     $container->setAlias(Git::class, ProcessGit::class);
+
+    // Release.
+    $autowire(GitReleaseReader::class);
+    $autowire(AppReleaseProvider::class);
+    $content_directory = Settings::get('content_directory', '');
+    \assert(\is_string($content_directory));
+    $autowire(ContentReleaseProvider::class)->setArgument('$contentDirectory', $content_directory);
+    // The default provider describes the application; the content repository
+    // is injected by its own type.
+    $container->setAlias(GitReleaseProvider::class, AppReleaseProvider::class)->setPublic(boolean: TRUE);
 
     // LanguageAwareStore.
     $autowire(ServiceContainerLanguageAwareFactory::class);

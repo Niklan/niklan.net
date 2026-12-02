@@ -1,4 +1,21 @@
 parameters:
+  # Where the rotating files are written, relative to the Drupal root, and how
+  # many daily files are kept per channel.
+  log_directory: '../var/log'
+  log_retention_days: 90
+  # Keep drupal/monolog's defaults, then stamp every record with the request,
+  # the running release and a UTC timestamp.
+  monolog.processors:
+    - message_placeholder
+    - current_user
+    - request_uri
+    - ip
+    - referer
+    - filter_backtrace
+    - utc
+    - request_id
+    - request_context
+    - app_version
   monolog.channel_handlers:
     # Drupal's core channels.
     default:
@@ -51,42 +68,63 @@ parameters:
       handlers:
         - name: rotating_file.app_platform.llms
           formatter: 'json'
+    app_file:
+      handlers:
+        - name: rotating_file.app_file
+          formatter: 'json'
+    app_media:
+      handlers:
+        - name: rotating_file.app_media
+          formatter: 'json'
+    app_log_browser:
+      handlers:
+        - name: rotating_file.app_log_browser
+          formatter: 'json'
 
 
 services:
   monolog.handler.rotating_file.default:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/default.log', 7]
+    arguments: ['%log_directory%/default.log', '%log_retention_days%']
   monolog.handler.rotating_file.php:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/php.log', 7]
+    arguments: ['%log_directory%/php.log', '%log_retention_days%']
   monolog.handler.rotating_file.image:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/image.log', 7]
+    arguments: ['%log_directory%/image.log', '%log_retention_days%']
   monolog.handler.rotating_file.cron:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/cron.log', 7]
+    arguments: ['%log_directory%/cron.log', '%log_retention_days%']
   monolog.handler.rotating_file.file:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/file.log', 7]
+    arguments: ['%log_directory%/file.log', '%log_retention_days%']
   monolog.handler.rotating_file.security:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/security.log', 7]
+    arguments: ['%log_directory%/security.log', '%log_retention_days%']
   monolog.handler.rotating_file.mail:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/mail.log', 7]
+    arguments: ['%log_directory%/mail.log', '%log_retention_days%']
   monolog.handler.rotating_file.system:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/system.log', 7]
+    arguments: ['%log_directory%/system.log', '%log_retention_days%']
   monolog.handler.rotating_file.csp:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/csp.log', 7]
+    arguments: ['%log_directory%/csp.log', '%log_retention_days%']
   monolog.handler.rotating_file.app_blog:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: ['../var/log/app-blog.log', 7]
+    arguments: ['%log_directory%/app-blog.log', '%log_retention_days%']
   monolog.handler.rotating_file.app_blog.sync:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: [ '../var/log/blog-sync.log', 7 ]
+    arguments: [ '%log_directory%/blog-sync.log', '%log_retention_days%' ]
   monolog.handler.rotating_file.app_platform.llms:
     class: Monolog\Handler\RotatingFileHandler
-    arguments: [ '../var/log/llms.log', 7 ]
+    arguments: [ '%log_directory%/llms.log', '%log_retention_days%' ]
+  monolog.handler.rotating_file.app_file:
+    class: Monolog\Handler\RotatingFileHandler
+    arguments: [ '%log_directory%/app-file.log', '%log_retention_days%' ]
+  monolog.handler.rotating_file.app_media:
+    class: Monolog\Handler\RotatingFileHandler
+    arguments: [ '%log_directory%/app-media.log', '%log_retention_days%' ]
+  monolog.handler.rotating_file.app_log_browser:
+    class: Monolog\Handler\RotatingFileHandler
+    arguments: [ '%log_directory%/app-log-browser.log', '%log_retention_days%' ]

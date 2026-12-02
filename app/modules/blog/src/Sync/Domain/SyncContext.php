@@ -12,10 +12,16 @@ final class SyncContext {
   private bool $isForced = FALSE;
   private bool $removeMissing = FALSE;
 
+  /**
+   * @param \Psr\Log\LoggerInterface $progress
+   *   Human-readable progress for the console. Structured results are written
+   *   by the wide logs of the run and of each article, never through this
+   *   logger, so progress output is not duplicated into the log channel.
+   */
   public function __construct(
     public readonly string $workingDirectory,
     public readonly string $contentRoot,
-    public readonly LoggerInterface $logger = new NullLogger(),
+    public readonly LoggerInterface $progress = new NullLogger(),
   ) {}
 
   public function setRemoveMissing(bool $status): void {

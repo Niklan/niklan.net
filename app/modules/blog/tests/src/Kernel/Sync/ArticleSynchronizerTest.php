@@ -8,6 +8,7 @@ use Drupal\app_blog\Sync\ArticleMapper;
 use Drupal\app_blog\Sync\ArticleProcessor;
 use Drupal\app_blog\Sync\ArticleSynchronizer;
 use Drupal\app_blog\Sync\Domain\SyncContext;
+use Drupal\app_blog\Sync\Domain\SyncResult;
 use Drupal\app_blog\Sync\Html\HtmlProcessor;
 use Drupal\app_blog\Sync\Parser\ArticleXmlParser;
 use Drupal\app_blog\Sync\Utils\EstimatedReadTimeCalculator;
@@ -21,6 +22,7 @@ use Drupal\filter\Entity\FilterFormat;
 use Drupal\KernelTests\KernelTestBase;
 use Drupal\node\Entity\Node;
 use Drupal\node\Entity\NodeType;
+use Drupal\Tests\app_contract\Fixture\RecordingLogger;
 use League\CommonMark\MarkdownConverter;
 use League\CommonMark\Output\RenderedContent;
 use org\bovigo\vfs\vfsStream;
@@ -34,7 +36,10 @@ final class ArticleSynchronizerTest extends KernelTestBase {
 
   use ProphecyTrait;
 
-  // phpcs:ignore SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingAnyTypeHint
+  /**
+   * @var array<string>
+   */
+  // phpcs:ignore SlevomatCodingStandard.TypeHints.PropertyTypeHint.MissingNativeTypeHint
   protected static $modules = [
     'app_blog',
     'app_contract',
@@ -62,10 +67,13 @@ final class ArticleSynchronizerTest extends KernelTestBase {
     'sophron_guesser',
     'sophron',
   ];
+  private RecordingLogger $logger;
 
   #[\Override]
   protected function setUp(): void {
     parent::setUp();
+
+    $this->logger = new RecordingLogger();
 
     $this->installEntitySchema('node');
     $this->installEntitySchema('user');
@@ -96,13 +104,21 @@ final class ArticleSynchronizerTest extends KernelTestBase {
     $synchronizer = $this->buildSynchronizer($source_prefix);
     $context = $this->createSyncContext();
 
-    $synchronizer->sync($context);
+    $result = $this->sync($synchronizer, $context);
 
     $nodes = $this->loadBlogNodes();
     self::assertCount(1, $nodes);
     $node = \reset($nodes);
     self::assertSame('Test Title', $node->getTitle());
     self::assertSame('ext-123', $node->get('external_id')->getString());
+
+    self::assertSame(1, $result->found());
+    self::assertSame(1, $result->created());
+
+    self::assertCount(1, $this->logger->records);
+    self::assertSame('created', $this->logger->records[0]['context']['action']);
+    self::assertSame(['ru'], $this->logger->records[0]['context']['languages']);
+    self::assertSame('success', $this->logger->records[0]['context']['outcome']);
   }
 
   public function testExistingArticleUpdated(): void {
@@ -117,7 +133,7 @@ final class ArticleSynchronizerTest extends KernelTestBase {
     $synchronizer = $this->buildSynchronizer();
     $context = $this->createSyncContext(forced: TRUE);
 
-    $synchronizer->sync($context);
+    $this->sync($synchronizer, $context);
 
     $nodes = $this->loadBlogNodes();
     self::assertCount(1, $nodes);
@@ -138,7 +154,7 @@ final class ArticleSynchronizerTest extends KernelTestBase {
     $synchronizer = $this->buildSynchronizer();
     $context = $this->createSyncContext();
 
-    $synchronizer->sync($context);
+    $this->sync($synchronizer, $context);
 
     $nodes = $this->loadBlogNodes();
     self::assertCount(1, $nodes);
@@ -150,7 +166,7 @@ final class ArticleSynchronizerTest extends KernelTestBase {
     $synchronizer = $this->buildSynchronizer();
     $context = $this->createSyncContext();
 
-    $synchronizer->sync($context);
+    $this->sync($synchronizer, $context);
 
     $nodes = $this->loadBlogNodes();
     self::assertCount(1, $nodes);
@@ -178,7 +194,7 @@ final class ArticleSynchronizerTest extends KernelTestBase {
     $synchronizer = $this->buildSynchronizer();
     $context = $this->createSyncContext(forced: TRUE);
 
-    $synchronizer->sync($context);
+    $this->sync($synchronizer, $context);
 
     $nodes = $this->loadBlogNodes();
     $node = \reset($nodes);
@@ -253,7 +269,12 @@ final class ArticleSynchronizerTest extends KernelTestBase {
       $this->container->get(ArticleRepository::class),
       $tag_repository->reveal(),
       $this->container->get(EntityTypeManagerInterface::class),
+      $this->logger,
     );
+  }
+
+  private function sync(ArticleSynchronizer $synchronizer, SyncContext $context): SyncResult {
+    return $synchronizer->sync($context);
   }
 
   private function createSyncContext(bool $forced = FALSE): SyncContext {

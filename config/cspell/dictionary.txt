@@ -50,3 +50,15 @@ focusin
 focusout
 mouseenter
 mouseleave
+ahrefs
+facebookexternalhit
+fontfaces
+googlebot
+httpclient
+loadingerror
+okhttp
+pagespeed
+scrapy
+sessionid
+
+longtask

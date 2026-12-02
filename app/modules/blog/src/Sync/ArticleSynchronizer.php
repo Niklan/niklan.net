@@ -4,15 +4,19 @@ declare(strict_types=1);
 
 namespace Drupal\app_blog\Sync;
 
+use Drupal\app_blog\Logging\ArticleSyncLog;
 use Drupal\app_blog\Sync\Domain\Article;
 use Drupal\app_blog\Sync\Domain\ArticleTranslation;
 use Drupal\app_blog\Sync\Domain\SyncContext;
+use Drupal\app_blog\Sync\Domain\SyncResult;
 use Drupal\app_blog\Sync\Parser\ArticleXmlParser;
 use Drupal\app_contract\Contract\Blog\ArticleRepository;
 use Drupal\app_contract\Contract\Node\Article as ArticleNode;
 use Drupal\app_contract\Contract\Tag\TagRepository;
 use Drupal\Core\Datetime\DrupalDateTime;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Psr\Log\LoggerInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Finder\Finder;
 
 final readonly class ArticleSynchronizer {
@@ -24,48 +28,56 @@ final readonly class ArticleSynchronizer {
     private ArticleRepository $articleRepository,
     private TagRepository $tagRepository,
     private EntityTypeManagerInterface $entityTypeManager,
+    #[Autowire(service: 'logger.channel.app_blog.sync')]
+    private LoggerInterface $logger,
   ) {}
 
-  public function sync(SyncContext $context): void {
+  public function sync(SyncContext $context): SyncResult {
     $articles = $this->findArticles($context);
+    $result = new SyncResult();
+    $result->setFound(\count($articles));
 
     foreach ($articles as $article) {
-      $this->syncArticle($article, $context);
+      $this->syncArticle($article, $context, $result);
     }
 
-    if (!$context->shouldRemoveMissing()) {
-      return;
+    if ($context->shouldRemoveMissing()) {
+      $this->removeMissing($articles, $context, $result);
     }
 
-    $this->removeMissing($articles, $context);
+    return $result;
   }
 
   /**
    * @param list<\Drupal\app_blog\Sync\Domain\Article> $articles
    */
-  private function removeMissing(array $articles, SyncContext $context): void {
+  private function removeMissing(array $articles, SyncContext $context, SyncResult $result): void {
     // Partial sync sees only a part of the content, everything else would be
     // treated as missing and deleted.
     if (\realpath($context->workingDirectory) !== \realpath($context->contentRoot)) {
-      $context->logger->warning('Removal of missing articles skipped, sync is limited to a part of the content root');
+      $result->skipRemoval('partial_sync');
+      $context->progress->warning('Removal of missing articles skipped, sync is limited to a part of the content root');
       return;
     }
 
     // Protects against wiping everything when the content is not mounted.
     if ($articles === []) {
-      $context->logger->warning('Removal of missing articles skipped, no articles found in the source');
+      $result->skipRemoval('no_articles');
+      $context->progress->warning('Removal of missing articles skipped, no articles found in the source');
       return;
     }
 
     $external_ids = \array_map(static fn (Article $article): string => $article->id, $articles);
     foreach ($this->articleRepository->findAllExceptExternalIds($external_ids) as $entity) {
-      $context->logger->info('Removing missing article', ['nid' => $entity->id(), 'title' => $entity->label()]);
+      $nid = (int) $entity->id();
       try {
         $entity->delete();
+        $result->addRemoved($nid);
       }
       catch (\Throwable $exception) {
-        $context->logger->error('Failed to remove missing article', [
-          'nid' => $entity->id(),
+        $result->addRemovalFailure($nid, $exception->getMessage());
+        $context->progress->error('Failed to remove missing article', [
+          'nid' => $nid,
           'error' => $exception->getMessage(),
         ]);
       }
@@ -76,7 +88,7 @@ final readonly class ArticleSynchronizer {
    * @return list<\Drupal\app_blog\Sync\Domain\Article>
    */
   private function findArticles(SyncContext $context): array {
-    $context->logger->info('Blog article search initiated', [
+    $context->progress->info('Blog article search initiated', [
       'working_directory' => $context->workingDirectory,
     ]);
 
@@ -92,30 +104,52 @@ final readonly class ArticleSynchronizer {
       $articles[] = $this->articleParser->parse($file->getPathname());
     }
 
-    $context->logger->info('Blog articles found', ['count' => \count($articles)]);
+    $context->progress->info('Blog articles found', ['count' => \count($articles)]);
 
     return $articles;
   }
 
-  private function syncArticle(Article $article, SyncContext $context): void {
-    $context->logger->info('Processing article', ['article_id' => $article->id]);
+  private function syncArticle(Article $article, SyncContext $context, SyncResult $result): void {
+    $log = ArticleSyncLog::start($article->id);
+    $context->progress->info('Processing article', ['article_id' => $article->id]);
 
+    $outcome = 'success';
+    $action = NULL;
     try {
       $entity = $this->findOrCreateEntity($article);
+      $is_new = $entity->isNew();
+      if (!$is_new) {
+        $log->withNodeId((int) $entity->id());
+      }
+
       if ($this->shouldSkipUpdate($article, $entity, $context)) {
-        $context->logger->info('Skipping, article not changed', ['article_id' => $article->id]);
+        $outcome = 'skipped';
+        $context->progress->info('Skipping, article not changed', ['article_id' => $article->id]);
         return;
       }
 
       $this->updateMetadata($article, $entity);
+      $log->withLanguages(\array_map(
+        static fn (ArticleTranslation $translation): string => $translation->language,
+        $article->getTranslations(),
+      ));
       $this->processTranslations($article, $entity, $context);
       $entity->save();
+
+      $action = $is_new ? 'created' : 'updated';
+      $log->withNodeId((int) $entity->id())->withAction($action);
     }
     catch (\Throwable $exception) {
-      $context->logger->error('Failed to sync article', [
+      $outcome = 'exception';
+      $log->withError($exception);
+      $context->progress->error('Failed to sync article', [
         'article_id' => $article->id,
         'error' => $exception->getMessage(),
       ]);
+    }
+    finally {
+      $log->withOutcome($outcome)->commit($this->logger);
+      $result->addArticle($outcome, $action);
     }
   }
 
@@ -126,7 +160,7 @@ final readonly class ArticleSynchronizer {
   }
 
   private function processTranslation(ArticleTranslation $translation, ArticleNode $entity, SyncContext $context): void {
-    $context->logger->info('Processing translation', ['language' => $translation->language]);
+    $context->progress->info('Processing translation', ['language' => $translation->language]);
 
     $entity_translation = $this->resolveTranslation($translation, $entity);
     $processed = $this->articleProcessor->process($translation, $context->contentRoot);
