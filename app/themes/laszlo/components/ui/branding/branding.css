@@ -1,14 +1,15 @@
 @layer component.ui {
   .branding {
-    /* The light scheme keeps the original blue key; the dark one uses a
-     * brighter blue that remains legible. */
+    /* The light scheme keeps the original blue key. On a black page the blue
+     * cube competes with the copy, so the dark scheme turns it into a cool
+     * graphite mark: the shape still reads, the color does not shout. */
     --logo-fill-1: light-dark(
       color-mix(
         in sRGB,
         var(--color-surface-tint),
         var(--color-surface-container-lowest) 85%
       ),
-      rgb(59 122 232)
+      rgb(128 135 155)
     );
     --logo-fill-2: light-dark(
       color-mix(
@@ -16,7 +17,7 @@
         var(--color-surface-tint),
         var(--color-surface-container-lowest) 92%
       ),
-      rgb(21 75 166)
+      rgb(68 74 92)
     );
     --logo-fill-3: light-dark(
       color-mix(
@@ -24,7 +25,7 @@
         var(--color-surface-tint),
         var(--color-surface-container-lowest) 98%
       ),
-      rgb(25 95 210)
+      rgb(36 40 52)
     );
     --logo-fill-4: light-dark(var(--color-primary), var(--color-on-surface));
     --logo-fill-5: light-dark(

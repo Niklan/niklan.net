@@ -68,6 +68,18 @@
     }
   }
 
+  /* Text stays flush left, like on every technical documentation site: with
+   * long unbreakable tokens (function names, paths) justification stretches
+   * the gaps between words into rivers. Hyphenation alone already softens the
+   * ragged edge without touching word spacing, so it is on from the width
+   * where lines hold enough words to hyphenate. */
+  .prose :is(p, blockquote, li) {
+    @media screen and (min-width: 640px) {
+      hyphens: auto;
+      hyphenate-limit-chars: 6 3 3;
+    }
+  }
+
   .prose h2 {
     padding-bottom: 0.5ch;
     border-bottom: 1px solid var(--color-surface-container-high);

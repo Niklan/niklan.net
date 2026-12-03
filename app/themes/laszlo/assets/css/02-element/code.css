@@ -1,5 +1,8 @@
 @layer element {
   code {
+    /* Prose is hyphenated, code is not: an automatic hyphen placed inside an
+     * identifier reads as a part of the name itself. */
+    hyphens: none;
     color: var(--color-on-surface);
     border-radius: var(--spacing-1);
     background: var(--color-code-background);
