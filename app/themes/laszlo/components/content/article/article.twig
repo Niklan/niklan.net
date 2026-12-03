@@ -4,62 +4,65 @@
   </div>
 
   <div class="article__main-pane">
-    <header class="article__header" style="--background-image: url({{ poster_uri|image_scale_crop(200, 264) }})">
-      {% include 'laszlo:image' with {
-        attributes: create_attribute({
-          class: ['article__poster'],
-        }),
-        src: poster_uri|image_scale_crop(200, 264),
-        width: 200,
-        height: 264,
-        alt: title,
-        loading: 'eager',
-        sizes: [
-          '200px',
-        ],
-        srcset: {
-          '200w': poster_uri|image_scale_crop(200, 264),
-          '400w': poster_uri|image_scale_crop(400, 528),
-        }
-      } only %}
+    <header class="article__header" style="--background-image: url({{ poster_uri|image_scale_crop(400, 528) }})">
+      <div class="article__cover">
+        {% include 'laszlo:image' with {
+          attributes: create_attribute({
+            class: ['article__poster'],
+          }),
+          src: poster_uri|image_scale_crop(280, 370),
+          width: 280,
+          height: 370,
+          alt: title,
+          loading: 'eager',
+          sizes: [
+            '(min-width: 1200px) 280px',
+            '(min-width: 900px) 220px',
+            '180px',
+          ],
+          srcset: {
+            '280w': poster_uri|image_scale_crop(280, 370),
+            '560w': poster_uri|image_scale_crop(560, 740),
+          }
+        } only %}
+      </div>
 
       <div class="article__info">
         <div class="article__breadcrumbs">
           {{ drupal_breadcrumb() }}
         </div>
         <h1 class="article__title">{{ title }}</h1>
+
+        <div class="article__meta">
+          {% include 'laszlo:meta' with {
+            icon: 'calendar',
+            value: published_timestamp|format_date('dmy'),
+          } only %}
+          <span class="article__meta-separator">•</span>
+          {% include 'laszlo:meta' with {
+            icon: 'read-time',
+            value: '@minutes min.'|t({'@minutes': estimated_read_time}),
+          } only %}
+        </div>
+
         <div class="article__summary">
           {% block summary %}{% endblock %}
         </div>
 
-        {% if tags or compatibility is not empty %}
-          <div class="article__tags">
-            {{ tags }}
-            {% for item in compatibility %}
-              {% include 'laszlo:chip' with {
-                label: item.label,
-                icon: item.name,
-                icon_pack: 'software',
-                suffix: item.constraint,
-              } only %}
-            {% endfor %}
-          </div>
-        {% endif %}
-
-        <div class="article__meta-row">
-          <div class="article__meta">
-            {% include 'laszlo:meta' with {
-              icon: 'calendar',
-              label: 'Published'|t,
-              value: published_timestamp|format_date('dmy'),
-            } only %}
-            <span class="article__meta-separator">•</span>
-            {% include 'laszlo:meta' with {
-              icon: 'read-time',
-              label: 'Time to read'|t,
-              value: '@minutes min.'|t({'@minutes': estimated_read_time}),
-            } only %}
-          </div>
+        <div class="article__footer">
+          {% if tags or compatibility is not empty %}
+            <div class="article__tags">
+              {{ tags }}
+              {% for item in compatibility %}
+                {% include 'laszlo:chip' with {
+                  label: item.label,
+                  icon: item.name,
+                  icon_pack: 'software',
+                  suffix: item.constraint,
+                } only %}
+              {% endfor %}
+            </div>
+          {% endif %}
 
           <div class="article__actions">
             {% include 'laszlo:fab' with {

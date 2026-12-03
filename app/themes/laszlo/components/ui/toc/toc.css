@@ -364,29 +364,41 @@
     opacity: 1;
   }
 
+  /* The collapsed rail reads as a stack of dashes: a longer dash marks the
+   * current section, so the rail stays legible without a label. */
   .toc__rail-dash {
     flex-shrink: 0;
-    width: var(--spacing-4);
+    width: var(--spacing-3);
     height: 2px;
-    transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    transition:
+      width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.35s ease,
+      background-color 0.35s ease;
+    opacity: 0.7;
     border-radius: 999px;
-    background: var(--color-outline-variant);
+    background: var(--color-outline);
   }
 
   .toc__rail-link:hover .toc__rail-dash {
-    background: color-mix(in sRGB, var(--color-on-surface) 45%, transparent);
+    width: var(--spacing-4);
+    opacity: 1;
+    background: color-mix(in sRGB, var(--color-on-surface) 55%, transparent);
   }
 
   .toc__rail-link.is-active .toc__rail-dash {
+    width: var(--spacing-5);
+    opacity: 1;
     background: var(--color-primary);
   }
 
   .toc__rail-wrap.is-open .toc__rail-link:hover {
     color: var(--color-on-surface);
+    background: color-mix(in sRGB, var(--color-on-surface) 6%, transparent);
   }
 
   .toc__rail-wrap.is-open .toc__rail-link.is-active {
     color: var(--color-on-surface);
+    background: color-mix(in sRGB, var(--color-primary) 12%, transparent);
   }
 
   @media screen and (min-width: 640px) {

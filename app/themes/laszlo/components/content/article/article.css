@@ -55,77 +55,191 @@
     }
   }
 
+  /* The poster tint no longer washes the whole header: it stays behind the
+   * cover as a soft glow. */
   .article__header {
     position: relative;
     display: flex;
     overflow: hidden;
     flex-flow: column;
-    align-items: flex-start;
-    padding: var(--spacing-4);
+    align-items: stretch;
+    padding: var(--spacing-6);
     border-bottom: var(--article-border);
-    background-color: color-mix(
-      in sRGB,
-      var(--_article-header-background),
-      transparent 20%
-    );
+    background-color: var(--_article-header-background);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'><filter id='noise'><feTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='1' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.1'/></svg%3E");
-    gap: var(--spacing-6);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    isolation: isolate;
+    gap: var(--spacing-7);
 
     &::before {
       position: absolute;
       z-index: -1;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
+      top: -30%;
+      right: -8%;
+      bottom: auto;
+      left: auto;
       display: block;
-      width: 100%;
-      height: 100%;
+      width: 62%;
+      height: 150%;
       content: "";
-      animation: article-header-rgb-gamer-edition linear 60s infinite;
-      filter: blur(var(--spacing-16)) saturate(280%);
+      opacity: 0.6;
+      filter: blur(64px) saturate(180%);
       background-image: var(--background-image);
       background-position: center;
-      aspect-ratio: 1/1;
+      background-size: cover;
+      mask-image: radial-gradient(
+        ellipse 70% 60% at 65% 45%,
+        #000 0%,
+        transparent 75%
+      );
+    }
+
+    &::after {
+      position: absolute;
+      z-index: -1;
+      content: "";
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        transparent 40%,
+        color-mix(
+          in sRGB,
+          var(--color-surface-container-lowest) 88%,
+          transparent
+        )
+      );
+      inset: 0;
     }
 
     @media screen and (min-width: 640px) {
       margin-inline: initial;
-      padding: var(--spacing-6);
+      padding: var(--spacing-8);
+      gap: var(--spacing-8);
+    }
+
+    @media screen and (min-width: 900px) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      align-items: start;
+      gap: var(--spacing-8);
+
+      .article__cover {
+        grid-row: 1;
+        grid-column: 2;
+        align-self: start;
+        justify-self: end;
+        margin-top: var(--spacing-10);
+      }
+
+      .article__info {
+        grid-row: 1;
+        grid-column: 1;
+      }
     }
 
     @media screen and (min-width: 1200px) {
-      flex-flow: row;
+      grid-template-columns: minmax(0, 1fr) 280px;
       padding: var(--spacing-12);
-      gap: var(--spacing-8);
+      gap: var(--spacing-12);
     }
+  }
+
+  .article__cover {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    align-self: flex-start;
   }
 
   .article__poster {
     overflow: hidden;
     flex-shrink: 0;
     width: 200px;
-    border-radius: var(--spacing-2);
-    margin-inline: auto;
+    height: auto;
+    aspect-ratio: 200 / 264;
+    object-fit: cover;
+    border-radius: var(--spacing-1);
+    outline: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+    outline-offset: -1px;
+    box-shadow:
+      0 2px 5px light-dark(rgb(0 0 0 / 0.08), rgb(0 0 0 / 0.35)),
+      0 18px 40px -16px light-dark(rgb(0 0 0 / 0.22), rgb(0 0 0 / 0.6));
+
+    @media screen and (min-width: 900px) {
+      width: 220px;
+    }
+
+    @media screen and (min-width: 1200px) {
+      width: 280px;
+    }
   }
 
   .article__info {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
     gap: var(--spacing-6);
+  }
+
+  .article__breadcrumbs {
     width: 100%;
   }
 
-  .article__title {
-    color: var(--color-on-surface);
-    font: var(--typography-display-small);
+  /* Inherited ribbon crumbs are too loud next to the title: the header uses a
+   * quiet uppercase trail instead. */
+  .article__breadcrumbs .breadcrumb {
+    flex-wrap: wrap;
+    gap: 0;
+  }
 
-    @media screen and (min-width: 640px) {
-      font: var(--typography-display-medium);
-    }
+  .article__breadcrumbs .breadcrumb-item {
+    --arrow-background-color: transparent;
+    --arrow-background-color-hover: transparent;
+    --arrow-color: var(--color-on-surface-variant);
+    --arrow-color-hover: var(--color-on-surface);
+
+    padding: 0;
+    clip-path: none;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 0;
+    backdrop-filter: none;
+    font: var(--typography-label-medium);
+  }
+
+  .article__breadcrumbs .breadcrumb-item + .breadcrumb-item::before {
+    content: "/";
+    margin-inline: var(--spacing-2);
+    color: var(--color-outline);
+  }
+
+  .article__title {
+    max-width: 24ch;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    color: var(--color-on-surface);
+    font: 400 normal clamp(30px, calc(1.286rem + 2.62vw), 52px) / 1.1
+      var(--font-family);
+  }
+
+  .article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: calc(var(--spacing-2) * -1);
+    color: var(--color-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+    gap: var(--spacing-3);
+  }
+
+  .article__meta .meta {
+    --meta-icon-size: 20px;
   }
 
   .article__summary {
+    max-width: 52ch;
+    text-wrap: pretty;
     color: var(--color-on-surface-variant);
     font: var(--typography-body-large);
   }
@@ -158,48 +272,63 @@
     }
   }
 
+  /* The measure is about 70 characters: `ch` is the width of "0", not of an
+   * average letter, so 70ch of the 19px body text is ~826px. It is fixed in
+   * rem because `ch` resolves against each element's own font size and
+   * headings would then run wider than the text. Code, figures and tables
+   * keep the full column width. */
   .article__content {
-    min-width: 0;
+    --article-measure: 51.6rem;
   }
 
-  .article__meta-row {
+  .article__content > :is(p, ul, ol, blockquote, .callout) {
+    max-width: var(--article-measure);
+  }
+
+  /* Headings keep the full column: pressed into the text measure they wrap
+   * early and end up as two stubby lines with a lone word hanging off the
+   * first one. Balancing keeps longer headings even. */
+  .article__content > :is(h2, h3, h4, h5, h6) {
+    text-wrap: balance;
+  }
+
+  .article__footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: var(--spacing-2);
+    padding-top: var(--spacing-6);
+    border-top: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant) 45%, transparent);
     gap: var(--spacing-4);
-  }
-
-  .article__meta {
-    display: flex;
-    flex-flow: column;
-    align-items: flex-start;
-    gap: var(--spacing-4);
-
-    @media screen and (min-width: 640px) {
-      flex-flow: row;
-      align-items: center;
-    }
   }
 
   .article__actions {
     display: flex;
-    flex-basis: 100%;
+    flex-basis: auto;
     justify-content: flex-start;
+    margin-left: auto;
     gap: var(--spacing-2);
-
-    @media screen and (min-width: 640px) {
-      flex-basis: auto;
-      margin-left: auto;
-    }
   }
 
   .article__action {
     --icon-wrapper-width: 20px;
     --fab-border-radius: var(--spacing-3);
+    --fab-background-color: transparent;
+    --fab-color: var(--color-on-surface-variant);
 
     box-sizing: border-box;
-    width: 44px;
-    height: 44px;
+    width: 42px;
+    height: 42px;
+    border-color: color-mix(
+      in sRGB,
+      var(--color-outline-variant) 60%,
+      transparent
+    );
+    box-shadow: none;
+    backdrop-filter: none;
   }
 
   .article__action .fab__counter {
@@ -210,12 +339,7 @@
   }
 
   .article__meta-separator {
-    display: none;
     color: var(--color-outline);
-
-    @media screen and (min-width: 640px) {
-      display: initial;
-    }
   }
 
   .article__attachments {
@@ -324,6 +448,43 @@
     z-index: 1;
   }
 
+  /* The tinted glow is much louder on a white surface, so it gets a lighter
+   * touch in the light scheme. */
+  html[data-theme="light"] .article__header::before,
+  html[data-theme="light"] .article__cover::before {
+    opacity: 0.4;
+  }
+
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) .article__header::before,
+    html:not([data-theme="dark"]) .article__cover::before {
+      opacity: 0.4;
+    }
+  }
+
+  /* When the header stacks, the wide ambient glow floats away from the cover.
+   * A blurred copy of the poster itself keeps the light attached to it. */
+  @media screen and (max-width: 899.98px) {
+    .article__header::before {
+      display: none;
+    }
+
+    .article__cover {
+      isolation: isolate;
+
+      &::before {
+        position: absolute;
+        z-index: -1;
+        content: "";
+        inset: calc(var(--spacing-4) * -1) calc(var(--spacing-6) * -1);
+        opacity: 0.5;
+        filter: blur(36px) saturate(170%);
+        border-radius: 50%;
+        background: var(--background-image) center / cover;
+      }
+    }
+  }
+
   @media screen and (min-width: 1200px) {
     .reading-progress {
       display: block;
@@ -339,17 +500,6 @@
   @keyframes ai-fab-spin {
     to {
       transform: rotate(360deg);
-    }
-  }
-
-  @keyframes article-header-rgb-gamer-edition {
-    0% {
-      transform: rotate(0deg);
-      filter: blur(var(--spacing-16)) saturate(280%) hue-rotate(0deg);
-    }
-    100% {
-      transform: rotate(360deg);
-      filter: blur(var(--spacing-16)) saturate(280%) hue-rotate(360deg);
     }
   }
 }
