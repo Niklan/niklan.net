@@ -20,3 +20,9 @@ props:
     photo_uri:
       title: Photo URI
       type: [string, 'null']
+    experience:
+      title: Experience
+      type: string
+    longest_cooperation:
+      title: Longest cooperation
+      type: string

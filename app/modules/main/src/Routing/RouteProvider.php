@@ -53,7 +53,7 @@ final readonly class RouteProvider {
     $routes->add('app_main.about', new Route(
       path: '/about',
       defaults: [
-        '_title' => 'Niklan — freelance Drupal web-developer',
+        '_title' => 'Niklan — Senior Drupal web-developer',
         '_controller' => About::class,
       ],
       requirements: [

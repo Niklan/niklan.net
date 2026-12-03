@@ -1,7 +1,7 @@
 <div{{ attributes.addClass('about') }}>
   <header class="about__head">
     <div class="about__intro">
-      <h2 class="about__subtitle">{{ subtitle }}</h2>
+      <p class="about__eyebrow">{{ subtitle }}</p>
       <h1 class="about__title">{{ title }}</h1>
       <div class="prose about__summary">
         {{ summary }}
@@ -23,6 +23,46 @@
       {% endif %}
     </div>
   </header>
+
+  <div class="about__facts">
+    <div class="about__fact">
+      <b>{{ experience }}</b>
+      <span>{{ 'commercial development'|t }}</span>
+    </div>
+    <div class="about__fact">
+      <b>{{ longest_cooperation }}</b>
+      <span>{{ 'longest client relationship'|t }}</span>
+    </div>
+    <div class="about__fact">
+      <b>Fullstack</b>
+      <span>{{ 'architecture · backend · frontend'|t }}</span>
+    </div>
+  </div>
+
+  <div class="about__stack">
+    <span class="about__stack-label">{{ 'Stack'|t }}</span>
+    <ul class="about__stack-list">
+      {% for item in [
+        {label: 'Drupal', icon: 'drupal'},
+        {label: 'PHP', icon: 'language-php'},
+        {label: 'Symfony components'|t, icon: 'symfony'},
+        {label: 'JavaScript', icon: 'language-javascript'},
+        {label: 'Docker', icon: 'docker'},
+        {label: 'CI/CD', icon: 'github-actions'},
+        {label: 'AI', icon: 'ai'},
+      ] %}
+        <li>
+          {% include 'laszlo:icon' with {
+            attributes: create_attribute({
+              class: ['about__stack-icon', item.icon == 'ai' ? 'about__stack-icon--ai'],
+            }),
+            icon: item.icon,
+          } only %}
+          {{ item.label }}
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
 
   <div class="prose about__description">
     {{ description }}

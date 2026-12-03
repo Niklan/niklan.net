@@ -21,6 +21,7 @@ final class AboutSettingsForm extends LanguageAwareStoreForm {
 
     $this->buildPhotoSettings($form, $form_state);
     $this->buildContentSettings($form, $form_state);
+    $this->buildFactsSettings($form, $form_state);
 
     return $form;
   }
@@ -34,6 +35,8 @@ final class AboutSettingsForm extends LanguageAwareStoreForm {
      *   subtitle: array{value: string},
      *   summary: array{value: string},
      *   description: array{value: string},
+     *   career_start_year: int|string,
+     *   oldest_client_since: int|string,
      * } $values
      */
     $values = $form_state->getValues();
@@ -44,6 +47,8 @@ final class AboutSettingsForm extends LanguageAwareStoreForm {
     $settings->setSubtitle($values['subtitle']['value']);
     $settings->setSummary($values['summary']['value']);
     $settings->setDescription($values['description']['value']);
+    $settings->setCareerStartYear((int) $values['career_start_year']);
+    $settings->setOldestClientSince((int) $values['oldest_client_since']);
 
     parent::submitForm($form, $form_state);
   }
@@ -91,6 +96,34 @@ final class AboutSettingsForm extends LanguageAwareStoreForm {
       '#rows' => 3,
       '#required' => TRUE,
     ];
+  }
+
+  public function buildFactsSettings(array &$form, FormStateInterface $form_state): void {
+    $form['facts'] = [
+      '#type' => 'fieldset',
+      '#title' => $this->stringTranslation->translate('Facts'),
+    ];
+
+    $form['facts']['career_start_year'] = [
+      '#type' => 'number',
+      '#title' => $this->stringTranslation->translate('Career start year'),
+      '#description' => $this->stringTranslation->translate('The first fact is calculated from this year and updated on January 1.'),
+      '#default_value' => $this->getSettings()->getCareerStartYear(),
+      '#min' => 2000,
+      '#max' => (int) \date('Y'),
+      '#required' => TRUE,
+    ];
+
+    $form['facts']['oldest_client_since'] = [
+      '#type' => 'number',
+      '#title' => $this->stringTranslation->translate('Oldest client since'),
+      '#description' => $this->stringTranslation->translate('The second fact is the number of years with the oldest client and is updated on January 1.'),
+      '#default_value' => $this->getSettings()->getOldestClientSince(),
+      '#min' => 2000,
+      '#max' => (int) \date('Y'),
+      '#required' => TRUE,
+    ];
+
   }
 
   #[\Override]
