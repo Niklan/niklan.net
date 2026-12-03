@@ -2,30 +2,53 @@
   .about {
     display: flex;
     flex-direction: column;
-    gap: var(--author-page-content-gap, var(--spacing-12));
+    gap: var(--author-page-content-gap, var(--spacing-8));
   }
 
+  /* The greeting is the quiet lead-in; the role is the headline. The summary
+   * stays next to the photo so the space under the headline is not empty. */
   .about__head {
     display: grid;
     gap: var(--spacing-6);
 
     @media screen and (min-width: 640px) {
-      grid-template-columns: 1fr max-content;
+      grid-template-columns: minmax(0, 1fr) 200px;
+      gap: var(--spacing-10);
     }
   }
 
   .about__intro {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-4);
+    gap: var(--spacing-3);
+  }
+
+  .about__eyebrow {
+    margin: 0;
+    color: var(--color-on-surface-variant);
+    font: var(--typography-body-large);
   }
 
   .about__title {
-    font: var(--typography-headline-medium);
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+    font: var(--typography-display-medium);
   }
 
-  .about__subtitle {
-    font: var(--typography-headline-small);
+  .about__summary {
+    color: var(--color-on-surface);
+
+    @media screen and (min-width: 640px) {
+      font-size: 20px;
+      line-height: 1.6;
+    }
+  }
+
+  /* Same measure as the article body (~826px), so the long story does not
+   * stretch to the full card width. */
+  .about__summary,
+  .about__description {
+    max-width: 51.6rem;
   }
 
   .about__media {
@@ -49,11 +72,150 @@
         var(--color-on-primary-fixed-variant),
         transparent
       );
-    box-shadow: var(--elevation-1);
+    box-shadow:
+      0 0 0 1px
+        color-mix(in sRGB, var(--color-outline-variant), transparent 40%),
+      0 18px 40px -18px color-mix(in sRGB, var(--color-shadow), transparent 45%);
+
+    @media screen and (min-width: 640px) {
+      width: 200px;
+    }
+  }
+
+  /* The three numbers are the first scannable proof of experience. */
+  .about__facts {
+    display: grid;
+    padding-block: var(--spacing-5);
+    border-block: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 40%);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .about__fact {
+    display: flex;
+    flex-direction: column;
+    padding-inline: var(--spacing-6);
+    border-inline-start: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 55%);
+    gap: 2px;
+
+    &:first-child {
+      padding-inline-start: 0;
+      border-inline-start: 0;
+    }
+
+    b {
+      color: var(--color-on-surface);
+      font: 400 28px/1.2 var(--font-family);
+    }
+
+    span {
+      color: var(--color-on-surface-variant);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+  }
+
+  .about__stack {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-4);
+  }
+
+  .about__stack-label {
+    flex: none;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-on-surface-variant);
+    font: 500 11px/1.6 var(--font-family);
+  }
+
+  .about__stack-list {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    gap: var(--spacing-1);
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      margin: 0;
+      padding: 4px 11px;
+      color: var(--color-on-surface);
+      border: 1px solid
+        color-mix(in sRGB, var(--color-outline-variant), transparent 35%);
+      border-radius: 999px;
+      background: color-mix(
+        in sRGB,
+        var(--color-surface-container-high),
+        transparent 45%
+      );
+      font-size: 13px;
+      line-height: 1.5;
+      gap: 6px;
+    }
+  }
+
+  .about__stack-icon {
+    --icon-wrapper-width: 14px;
+
+    flex: none;
+  }
+
+  .about__stack-icon--ai {
+    color: light-dark(#7c3aed, #b9a2ff);
+  }
+
+  .about__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3);
   }
 
   .about__cta {
     justify-content: center;
-    width: 100%;
+    width: auto;
+    min-width: 220px;
+  }
+
+  @media screen and (max-width: 639px) {
+    .about__head {
+      grid-template-columns: 1fr;
+    }
+
+    .about__media {
+      order: -1;
+      width: 120px;
+    }
+
+    .about__facts {
+      padding-block: var(--spacing-3);
+      grid-template-columns: 1fr;
+      gap: var(--spacing-2);
+    }
+
+    .about__fact {
+      flex-direction: row;
+      align-items: baseline;
+      padding-inline-start: 0;
+      border-inline-start: 0;
+      gap: var(--spacing-2);
+
+      b {
+        font-size: 20px;
+      }
+    }
+
+    .about__stack {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--spacing-2);
+    }
+
+    .about__cta {
+      width: 100%;
+    }
   }
 }

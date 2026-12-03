@@ -20,6 +20,7 @@
     "../assets/translation/**",
     "../config/cspell/**",
     "../config/sync/**",
+    "../docs/**",
     "../var/**",
     "../app/themes/laszlo/docs/**",
     "../web/**",

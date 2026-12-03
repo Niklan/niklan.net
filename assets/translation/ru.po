@@ -9,8 +9,8 @@ msgstr "Понравилось? Поделись с другими."
 msgid "Support"
 msgstr "Поддержать"
 
-msgid "Niklan — freelance Drupal web-developer"
-msgstr "Niklan — фриланс Drupal веб-разработчик"
+msgid "Niklan — Senior Drupal web-developer"
+msgstr "Niklan — Senior Drupal-разработчик"
 
 msgid "Contact me"
 msgstr "Связаться со мной"
@@ -617,3 +617,30 @@ msgstr "Прочитай эту страницу: @url и ответь на во
 
 msgid "Copy prompt"
 msgstr "Скопировать промпт"
+
+msgid "Author pages"
+msgstr "Страницы автора"
+
+msgid "Stack"
+msgstr "Стек"
+
+msgid "commercial development"
+msgstr "коммерческой разработки"
+
+msgid "longest client relationship"
+msgstr "самое долгое сотрудничество"
+
+msgid "architecture · backend · frontend"
+msgstr "архитектура · бэкенд · вёрстка"
+
+msgid "Symfony components"
+msgstr "Symfony-компоненты"
+
+msgid "Facts"
+msgstr "Факты"
+
+msgid "@count year"
+msgid_plural "@count years"
+msgstr[0] "@count год"
+msgstr[1] "@count года"
+msgstr[2] "@count лет"

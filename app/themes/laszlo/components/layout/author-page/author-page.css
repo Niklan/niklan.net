@@ -1,21 +1,21 @@
 @layer component.layout {
+  /* A single reading column: the section tabs sit inside the card and the
+   * content follows the article measure instead of sharing the width with a
+   * sidebar of navigation cards. */
   .author-page {
     --author-page-content-gap: var(--spacing-12);
 
-    display: grid;
-    gap: var(--spacing-12);
-
-    @media screen and (min-width: 1200px) {
-      gap: var(--spacing-6);
-      grid-template-columns: 1fr 320px;
-    }
+    max-width: 64rem;
+    margin-inline: auto;
   }
 
   .author-page__content {
+    --author-page-padding-inline: var(--page-side-gap);
+
     display: flex;
     flex-direction: column;
-    order: 2;
-    padding: var(--page-side-gap);
+    padding: 0 var(--author-page-padding-inline)
+      var(--author-page-padding-inline);
     border: 1px solid
       light-dark(
         var(--color-outline-variant),
@@ -27,31 +27,31 @@
       color-mix(in sRGB, var(--color-shadow), transparent 95%) 0 4px 16px,
       color-mix(in sRGB, var(--color-shadow), transparent 99%) 0 8px 32px;
     gap: var(--author-page-content-gap);
-    margin-inline: calc(var(--page-side-gap) * -1);
 
     @media screen and (min-width: 640px) {
-      padding: var(--spacing-16) var(--spacing-12);
-    }
+      --author-page-padding-inline: var(--spacing-12);
 
-    @media screen and (min-width: 1200px) {
-      order: initial;
-      margin-inline: unset;
+      padding-bottom: var(--spacing-16);
     }
   }
 
   .author-page__navigation {
-    position: sticky;
-    top: var(--spacing-6);
-    display: grid;
-    flex-direction: column;
-    gap: var(--spacing-4);
+    display: flex;
+    overflow-x: auto;
+    margin-inline: calc(var(--author-page-padding-inline) * -1);
+    padding-inline: 0;
+    border-bottom: 1px solid
+      color-mix(in sRGB, var(--color-outline-variant), transparent 45%);
+    border-radius: var(--spacing-4) var(--spacing-4) 0 0;
+    background-color: color-mix(
+      in sRGB,
+      var(--color-surface-container-low),
+      transparent 55%
+    );
+    gap: var(--spacing-1);
 
     @media screen and (min-width: 640px) {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    @media screen and (min-width: 1200px) {
-      grid-template-columns: 1fr;
+      padding-inline: var(--spacing-8);
     }
   }
 
@@ -61,5 +61,11 @@
     @media screen and (min-width: 640px) {
       font: var(--typography-display-medium);
     }
+  }
+
+  /* Running text keeps the article measure; grids and figures may use the
+   * full card width. */
+  .author-page .prose {
+    max-width: 51.6rem;
   }
 }

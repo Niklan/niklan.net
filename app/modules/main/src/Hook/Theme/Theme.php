@@ -31,6 +31,8 @@ final class Theme {
           'subtitle' => NULL,
           'summary' => NULL,
           'description' => NULL,
+          'experience' => NULL,
+          'longest_cooperation' => NULL,
         ],
       ],
       'app_main_services' => [

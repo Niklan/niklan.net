@@ -5,4 +5,6 @@ dependencies: {  }
 id: app_main.about
 label: /about
 tags:
-  description: 'Обо мне — кто я, чем занимаюсь, мой опыт и профессиональные интересы в веб-разработке.'
+  title: 'Niklan — Senior Drupal-разработчик'
+  og_title: 'Niklan — Senior Drupal-разработчик'
+  description: 'Senior Drupal-разработчик: архитектура, интеграции и порядок в легаси-коде. Веду проекты полного цикла — от требований до продакшена.'

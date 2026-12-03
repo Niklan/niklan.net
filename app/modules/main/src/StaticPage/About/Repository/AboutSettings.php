@@ -94,6 +94,32 @@ final class AboutSettings extends LanguageAwareSettingsStore {
     return $description;
   }
 
+  public function setCareerStartYear(int $year): self {
+    $this->getStore()->set('career_start_year', $year);
+
+    return $this;
+  }
+
+  public function getCareerStartYear(): int {
+    $year = $this->getStore()->get('career_start_year', 2013);
+    \assert(\is_int($year), 'Career start year must be an integer.');
+
+    return $year;
+  }
+
+  public function setOldestClientSince(int $year): self {
+    $this->getStore()->set('oldest_client_since', $year);
+
+    return $this;
+  }
+
+  public function getOldestClientSince(): int {
+    $year = $this->getStore()->get('oldest_client_since', 2014);
+    \assert(\is_int($year), 'Oldest client year must be an integer.');
+
+    return $year;
+  }
+
   #[\Override]
   protected function getStoreId(): string {
     return 'niklan.about_settings';
