@@ -1,21 +1,24 @@
 <article{{ attributes.addClass('article-card') }}>
-  {% include 'laszlo:image' with {
-    attributes: create_attribute({
-      class: ['article-card__poster'],
-    }),
-    src: poster_uri|image_scale_crop(150, 200),
-    width: 150,
-    height: 200,
-    loading: 'eager',
-    alt: title,
-    sizes: [
-      '150px',
-    ],
-    srcset: {
-      '150w': poster_uri|image_scale_crop(150, 200),
-      '300w': poster_uri|image_scale_crop(300, 400),
-    }
-  } only %}
+  <div class="article-card__cover" style="--background-image: url({{ poster_uri|image_scale_crop(150, 200) }})">
+    {% include 'laszlo:image' with {
+      attributes: create_attribute({
+        class: ['article-card__poster'],
+      }),
+      src: poster_uri|image_scale_crop(150, 200),
+      width: 150,
+      height: 200,
+      loading: 'eager',
+      alt: title,
+      sizes: [
+        '(max-width: 639.98px) 100px',
+        '150px',
+      ],
+      srcset: {
+        '150w': poster_uri|image_scale_crop(150, 200),
+        '300w': poster_uri|image_scale_crop(300, 400),
+      }
+    } only %}
+  </div>
 
   <div class="article-card__content">
     <h2 class="article-card__title">

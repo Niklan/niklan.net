@@ -5,7 +5,7 @@
 
     position: relative;
     display: flex;
-    flex-flow: nowrap;
+    overflow: clip;
     flex-flow: column;
     padding: var(--spacing-4);
     transition: all 0.25s cubic-bezier(0.39, 0.58, 0.57, 1);
@@ -21,7 +21,7 @@
       var(--color-surface-container-lowest),
       var(--color-surface-container)
     );
-    gap: var(--spacing-6);
+    gap: var(--spacing-4);
     box-shadow: color-mix(in sRGB, var(--color-shadow), transparent 96%) 0 2px
       8px 0;
 
@@ -35,21 +35,69 @@
       );
     }
 
+    /* On phones the card goes horizontal: a small poster on the left and the
+     * text on the right keeps the feed scannable without a tall poster block. */
+    @media screen and (max-width: 639.98px) {
+      flex-flow: row;
+      align-items: flex-start;
+    }
+
+    @media screen and (min-width: 640px) {
+      gap: var(--spacing-6);
+    }
+
     @media screen and (min-width: 1200px) {
       flex-flow: row;
     }
   }
 
-  .article-card__poster {
-    overflow: hidden;
+  .article-card__cover {
+    position: relative;
+    display: flex;
     flex-shrink: 0;
     align-self: center;
     width: 150px;
-    border-radius: var(--spacing-2);
+    isolation: isolate;
+
+    /* The poster tint stays behind the cover as a soft glow, same trick as the
+     * article header. It is offset up and to the left, so it clips at the card
+     * edge and stays away from the text. The small derivative is reused, so the
+     * glow costs no extra download. */
+    &::before {
+      position: absolute;
+      z-index: -1;
+      inset: calc(var(--spacing-4) * -1) calc(var(--spacing-1) * -1)
+        calc(var(--spacing-1) * -1) calc(var(--spacing-4) * -1);
+      content: "";
+      opacity: 0.55;
+      filter: blur(28px) saturate(170%);
+      border-radius: 50%;
+      background: var(--background-image) center / cover;
+    }
+
+    @media screen and (max-width: 639.98px) {
+      align-self: flex-start;
+      width: 100px;
+    }
 
     @media screen and (min-width: 1200px) {
       align-self: flex-start;
     }
+  }
+
+  /* The tinted glow is much louder on a white surface, so it gets a lighter
+   * touch in the light scheme. */
+  html[data-theme="light"] .article-card__cover::before {
+    opacity: 0.5;
+  }
+
+  .article-card__poster {
+    overflow: hidden;
+    width: 100%;
+    height: auto;
+    border-radius: var(--spacing-2);
+    outline: 1px solid light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.1));
+    outline-offset: -1px;
   }
 
   .article-card__link {
@@ -73,9 +121,16 @@
 
   .article-card__content {
     display: flex;
+    flex: 1;
     flex-direction: column;
     gap: var(--spacing-4);
+    min-width: 0;
     height: 100%;
+
+    @media screen and (max-width: 639.98px) {
+      gap: var(--spacing-3);
+      height: auto;
+    }
   }
 
   .article-card__title {
@@ -92,25 +147,29 @@
     font: var(--typography-label-large);
   }
 
+  /* The meta stays in a single row and simply wraps on narrow cards instead of
+   * stacking into three full-height lines. */
   .article-card__meta {
     display: flex;
-    flex-flow: column;
-    align-items: flex-start;
+    flex-flow: row wrap;
+    align-items: center;
     margin-top: auto;
     gap: var(--spacing-2);
-
-    @media screen and (min-width: 1200px) {
-      flex-flow: row;
-      align-items: center;
-    }
   }
 
   .article-card__meta-separator {
     display: none;
     font: var(--meta-font);
 
+    /* Bullets only where the row has enough width to stay on one line. */
     @media screen and (min-width: 1200px) {
       display: block;
+    }
+  }
+
+  @media (prefers-color-scheme: light) {
+    html:not([data-theme="dark"]) .article-card__cover::before {
+      opacity: 0.5;
     }
   }
 }
