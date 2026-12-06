@@ -28,6 +28,10 @@
     order: -1;
     box-sizing: border-box;
     width: calc(100% + var(--_toc-gutter) * 2);
+    /* The gutter matches the article pane padding, so cancelling it pulls the
+     * bar flush with the header. The bar's own padding is then the only spacing
+     * around the toggle, the same above and below. */
+    margin-top: calc(var(--_toc-gutter) * -1);
     margin-inline: calc(var(--_toc-gutter) * -1);
     padding: var(--spacing-2) var(--_toc-gutter);
     border-bottom: 1px solid
@@ -408,16 +412,9 @@
   }
 
   @media screen and (max-width: 1199.98px) {
-    .toc {
-      transition:
-        opacity 0.2s ease,
-        visibility 0.2s ease;
-    }
-
-    .toc:not(.is-stuck) {
-      visibility: hidden;
-      opacity: 0;
-    }
+    /* The bar is visible from the start and only sticks to the viewport top on
+     * scroll. An invisible sticky bar still occupies its own height, so hiding
+     * it until it stuck opened a phantom gap between the header and the text. */
 
     /* The sticky bar sits at the top; keep the target heading below it. */
     .article__content.prose :is(h1, h2, h3, h4, h5, h6)[id] {

@@ -1,5 +1,4 @@
 {% do attributes.setAttribute('x-data', 'TableOfContents') %}
-{% do attributes.setAttribute(':class', "{ 'is-stuck': isMobileBarStuck }") %}
 {% do attributes.setAttribute('style', '--_toc-rail-count: ' ~ toc_links|length) %}
 <div{{ attributes.addClass('toc') }}>
   <div class="toc__rail-wrap"
