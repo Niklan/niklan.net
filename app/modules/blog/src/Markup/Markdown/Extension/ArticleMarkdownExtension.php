@@ -31,12 +31,12 @@ final class ArticleMarkdownExtension implements ConfigurableExtensionInterface {
 
   #[\Override]
   public function configureSchema(ConfigurationBuilderInterface $builder): void {
-    // The permalink is a visual affordance only: the id belongs to the heading
+    // The permalink is only a visual hint: the id belongs to the heading
     // itself. An inline anchor at the end of the text sits on the last line of
     // a wrapped heading, so following it would put that line at the top and
     // leave the beginning of the heading above the viewport.
     $builder->set('heading_permalink/insert', 'after');
-    $builder->set('heading_permalink/apply_id_to_heading', TRUE);
+    $builder->set('heading_permalink/apply_id_to_heading', value: TRUE);
 
     // Prevents unwanted line breaks in rendered HTML. Markdown line breaks are
     // for source formatting (e.g., 80-char width) but add bloat in HTML output.
