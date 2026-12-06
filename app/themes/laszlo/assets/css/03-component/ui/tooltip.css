@@ -7,9 +7,9 @@
   max-width: min(420px, calc(100vw - 32px));
   padding: 12px 14px;
   transition:
-    opacity 0.16s cubic-bezier(0.2, 0.8, 0.2, 1),
-    transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
-  transform: translateY(4px) scale(0.96);
+    opacity 0.24s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform: translateY(6px) scale(0.95);
   transform-origin: var(--tooltip-origin-x, 50%)
     var(--tooltip-origin-y, calc(100% + 16px));
   pointer-events: none;
@@ -32,6 +32,7 @@
 
   &.is-visible {
     transform: translateY(0) scale(1);
+    pointer-events: auto;
     opacity: 1;
   }
 }
