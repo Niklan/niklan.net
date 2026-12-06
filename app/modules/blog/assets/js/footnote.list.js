@@ -51,8 +51,20 @@
 
     const target = getFootnoteTarget(id);
     const details = target?.closest('details.footnotes--collapsible');
+    const wasCollapsed = Boolean(details && !details.open);
     if (details) details.open = true;
-    if (target) highlightFootnote(target);
+
+    if (target) {
+      // A closed <details> hides the footnote list, so the browser cannot
+      // scroll to a footnote inside it and a permalink lands at the top of
+      // the document. Opening the list is what makes the footnote reachable,
+      // so the scroll has to be repeated. Clicking a reference opens the list
+      // before the browser scrolls, and wasCollapsed is false there.
+      if (wasCollapsed) {
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+      highlightFootnote(target);
+    }
   };
 
   const enhanceFootnotes = (footnotes) => {
