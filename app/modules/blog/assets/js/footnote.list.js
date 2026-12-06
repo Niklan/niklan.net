@@ -5,6 +5,38 @@
   // expanded; short ones stay in a single column.
   const MULTI_COLUMN_THRESHOLD = 12;
 
+  // The footnote a reference jumps to stays highlighted for this long: the CSS
+  // fades it out afterwards, so the user has time to spot it in the list.
+  const HIGHLIGHT_DURATION = 5000;
+  const HIGHLIGHT_CLASS = 'footnotes__item--highlighted';
+
+  let highlighted = null;
+  let highlightTimer = null;
+
+  const highlightFootnote = (target) => {
+    clearTimeout(highlightTimer);
+
+    if (highlighted && highlighted !== target) {
+      highlighted.classList.remove(HIGHLIGHT_CLASS);
+    }
+
+    highlighted = target;
+    target.classList.add(HIGHLIGHT_CLASS);
+    highlightTimer = setTimeout(() => {
+      highlightTimer = null;
+      target.classList.remove(HIGHLIGHT_CLASS);
+      highlighted = null;
+    }, HIGHLIGHT_DURATION);
+  };
+
+  // A reference is an element of its own (#fn-ref-…), and its id starts with
+  // #fn- as well, so only targets inside the footnote list may be highlighted:
+  // clicking a reference must not paint the reference itself.
+  const getFootnoteTarget = (id) => {
+    const target = document.getElementById(id);
+    return target?.closest('.footnotes') ? target : null;
+  };
+
   const openFootnoteTarget = () => {
     const { hash } = window.location;
     if (!hash.startsWith('#fn-')) return;
@@ -17,9 +49,10 @@
       return;
     }
 
-    const target = document.getElementById(id);
+    const target = getFootnoteTarget(id);
     const details = target?.closest('details.footnotes--collapsible');
     if (details) details.open = true;
+    if (target) highlightFootnote(target);
   };
 
   const enhanceFootnotes = (footnotes) => {
@@ -78,9 +111,12 @@
     if (!link) return;
 
     const id = decodeURIComponent(link.getAttribute('href').slice(1));
-    const target = document.getElementById(id);
+    const target = getFootnoteTarget(id);
     const details = target?.closest('details.footnotes--collapsible');
     if (details) details.open = true;
+    // Repeated clicks on the same reference do not change the hash, so the
+    // highlight is started here as well instead of relying on hashchange only.
+    if (target) highlightFootnote(target);
   });
 
   window.addEventListener('hashchange', openFootnoteTarget);

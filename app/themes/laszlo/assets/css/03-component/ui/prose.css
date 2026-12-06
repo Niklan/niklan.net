@@ -326,7 +326,21 @@
   }
 
   .prose .footnotes li {
-    margin-block: 0.4em;
+    margin-block: 0.2em;
+    margin-inline-start: -0.5em;
+    padding: 0.2em 0.5em;
+    transition: background-color 1.2s ease;
+    border-radius: 0.4em;
+  }
+
+  /* A reference jumps to a footnote, which then stays highlighted for a few
+   * seconds so it is easy to find among the others. Only the fill changes: the
+   * negative start margin turns the padding into visible breathing room around
+   * the text without moving it, and the slower transition on the base rule
+   * fades the highlight out after the class is removed. */
+  .prose .footnotes__item--highlighted {
+    transition-duration: 0.2s;
+    background-color: var(--color-primary-container);
   }
 
   .prose .footnotes li::marker {
@@ -468,6 +482,13 @@
 
     .prose .footnotes--multi-column > ol > li {
       break-inside: avoid;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .prose .footnotes li,
+    .prose .footnotes__item--highlighted {
+      transition: none;
     }
   }
 }
