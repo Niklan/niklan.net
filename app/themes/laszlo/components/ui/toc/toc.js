@@ -24,8 +24,6 @@
     window.Alpine.data('TableOfContents', () => ({
       isOpen: false,
 
-      isMobileBarStuck: false,
-
       isPanelScrollable: false,
 
       panelAtTop: true,
@@ -208,12 +206,15 @@
       },
 
       updateActive() {
-        const stuck = this.$el.getBoundingClientRect().top <= 0;
+        // The bar sticks to the viewport top and leaves it only at the end of
+        // the article, so the panel is closed once the bar has scrolled away.
+        // Checking the bar's position instead of its stuck state keeps the panel
+        // open while the bar still sits in its resting place below the header.
+        const isBarOutOfView = this.$el.getBoundingClientRect().bottom <= 0;
 
-        if (!stuck && this.isOpen) {
+        if (isBarOutOfView && this.isOpen) {
           this.close();
         }
-        this.isMobileBarStuck = stuck;
 
         const { targets } = this;
         if (!targets.length) {
