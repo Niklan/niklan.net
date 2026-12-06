@@ -113,8 +113,13 @@
   .prose .heading-permalink {
     visibility: hidden;
     margin-left: 1ch;
-    scroll-margin-top: 2ch;
     text-decoration: none;
+  }
+
+  /* Anchors point at the heading itself, so this is where the target offset
+   * for permalinks, the table of contents and external links is applied. */
+  .prose :is(h1, h2, h3, h4, h5, h6)[id] {
+    scroll-margin-top: 2ch;
   }
 
   .prose h1:hover .heading-permalink,

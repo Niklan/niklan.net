@@ -1,5 +1,8 @@
 ((Drupal, once) => {
   const observers = new WeakMap();
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  );
   const DEFAULT_CONFIG = {
     collapsedClass: 'is-collapsed',
     baseHeight: 400,
@@ -91,12 +94,6 @@
       'aria-label',
       `${label}. ${Drupal.t('Expand code block')}`
     );
-
-    // Collapsing from deep inside the block leaves the header above the
-    // viewport, so the page would look like it jumped for no reason.
-    if (block.getBoundingClientRect().top < 0) {
-      block.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   };
 
   const getDownloadName = (block) => {
@@ -167,7 +164,21 @@
         setExpanded(block, elements, false);
 
         elements.toggle.addEventListener('click', () => {
-          setExpanded(block, elements, block.classList.contains(collapsedClass));
+          const expanded = block.classList.contains(collapsedClass);
+
+          setExpanded(block, elements, expanded);
+
+          // Collapsing a block whose header is out of view would otherwise
+          // leave the user looking at a part of the page that just moved up.
+          // This must stay out of setExpanded(): it also runs when the block
+          // is initialized lazily, and scrolling there hijacked any scroll
+          // that was passing the block, such as an anchor navigation.
+          if (!expanded && block.getBoundingClientRect().top < 0) {
+            block.scrollIntoView({
+              behavior: prefersReducedMotion.matches ? 'auto' : 'smooth',
+              block: 'start'
+            });
+          }
         });
 
         // The fade opens the code as well: the header control is not the only
