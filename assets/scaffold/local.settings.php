@@ -35,6 +35,11 @@ $settings['config_exclude_modules'] = [
   'app_dev',
 ];
 
+// Grants every permission to the administrator role, including ones that are
+// intentionally absent from the exported role config. Enable it for local work
+// that needs the full permission set; never enable it on production.
+// $config['user.role.administrator']['is_admin'] = TRUE;
+
 $config['system.mail']['interface'] = [ 'default' => 'symfony_mailer' ];
 $config['system.mail']['mailer_dsn'] = [
   'scheme' => 'smtp',

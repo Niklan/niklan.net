@@ -1,0 +1,4 @@
+parameters:
+  # User 1 must not bypass permissions on production. The administrator role
+  # provides the minimal set of permissions instead.
+  security.enable_super_user: false

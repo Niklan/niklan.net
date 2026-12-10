@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "e51a3dc1e45b8a29fbc7a36619e2aa67",
+    "content-hash": "819c96de90ca595794ce1aa5e90e79e6",
     "packages": [
         {
             "name": "app-asset/alpinejs",

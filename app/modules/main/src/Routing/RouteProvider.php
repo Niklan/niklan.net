@@ -45,7 +45,7 @@ final readonly class RouteProvider {
         '_form' => HomeSettingsForm::class,
       ],
       requirements: [
-        '_permission' => 'administer site configuration',
+        '_permission' => 'app_main.home_settings.access',
       ],
       methods: ['GET', 'POST'],
     ));
@@ -72,7 +72,7 @@ final readonly class RouteProvider {
         '_form' => AboutSettingsForm::class,
       ],
       requirements: [
-        '_permission' => 'administer site configuration',
+        '_permission' => 'app_main.about_settings.access',
       ],
       methods: ['GET', 'POST'],
     ));
@@ -99,7 +99,7 @@ final readonly class RouteProvider {
         '_form' => ContactSettingsForm::class,
       ],
       requirements: [
-        '_permission' => 'administer site configuration',
+        '_permission' => 'app_main.contact_settings.access',
       ],
       methods: ['GET', 'POST'],
     ));
@@ -126,7 +126,7 @@ final readonly class RouteProvider {
         '_form' => ServicesSettingsForm::class,
       ],
       requirements: [
-        '_permission' => 'administer site configuration',
+        '_permission' => 'app_main.services_settings.access',
       ],
       methods: ['GET', 'POST'],
     ));
@@ -153,7 +153,7 @@ final readonly class RouteProvider {
         '_form' => SupportSettingsForm::class,
       ],
       requirements: [
-        '_permission' => 'administer site configuration',
+        '_permission' => 'app_main.support_settings.access',
       ],
       methods: ['GET', 'POST'],
     ));
@@ -169,32 +169,6 @@ final readonly class RouteProvider {
       ],
       options: [
         '_llms' => TRUE,
-      ],
-      methods: ['GET'],
-    ));
-
-    $routes->add('app_main.admin', new Route(
-      path: '/admin/app-main',
-      defaults: [
-        '_title' => 'Niklan.net settings',
-        '_controller' => 'Drupal\system\Controller\SystemController::overview',
-        'link_id' => 'app_main.admin',
-      ],
-      requirements: [
-        '_permission' => 'access administration pages',
-      ],
-      methods: ['GET'],
-    ));
-
-    $routes->add('app_main.admin_general', new Route(
-      path: '/admin/app-main/general',
-      defaults: [
-        '_title' => 'General settings',
-        '_controller' => 'Drupal\system\Controller\SystemController::systemAdminMenuBlockPage',
-        'link_id' => 'app_main.admin_general',
-      ],
-      requirements: [
-        '_permission' => 'access administration pages',
       ],
       methods: ['GET'],
     ));
