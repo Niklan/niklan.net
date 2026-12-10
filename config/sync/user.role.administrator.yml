@@ -1,11 +1,60 @@
 uuid: 9db70a51-82ef-4389-951c-886f467170ed
 langcode: ru
 status: true
-dependencies: {  }
+dependencies:
+  config:
+    - filter.format.blog_article
+    - filter.format.text
+  module:
+    - app_main
+    - app_portfolio
+    - comment
+    - file
+    - filter
+    - media
+    - navigation
+    - node
+    - system
 _core:
   default_config_hash: Om6FEO7vZZMkPIbVvfxtdkWerQ2PvQM4sWUd6Q3ZnfI
 id: administrator
 label: Администратор
 weight: 2
-is_admin: true
-permissions: {  }
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access content overview'
+  - 'access files overview'
+  - 'access media overview'
+  - 'access navigation'
+  - 'administer comments'
+  - 'administer nodes'
+  - 'app_main.about_settings.access'
+  - 'app_main.contact_settings.access'
+  - 'app_main.home_settings.access'
+  - 'app_main.services_settings.access'
+  - 'app_main.support_settings.access'
+  - 'app_portfolio.portfolio_settings.access'
+  - 'create blog_entry content'
+  - 'create media'
+  - 'create portfolio content'
+  - 'delete any audio media'
+  - 'delete any blog_entry content'
+  - 'delete any file'
+  - 'delete any file media'
+  - 'delete any image media'
+  - 'delete any portfolio content'
+  - 'delete any remote_video media'
+  - 'delete any video media'
+  - 'edit any audio media'
+  - 'edit any blog_entry content'
+  - 'edit any file media'
+  - 'edit any image media'
+  - 'edit any portfolio content'
+  - 'edit any remote_video media'
+  - 'edit any video media'
+  - 'use text format blog_article'
+  - 'use text format text'
+  - 'view own unpublished content'
+  - 'view own unpublished media'
+  - 'view the administration theme'

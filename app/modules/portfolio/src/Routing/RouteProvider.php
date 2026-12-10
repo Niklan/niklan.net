@@ -36,7 +36,7 @@ final readonly class RouteProvider {
         '_form' => PortfolioSettingsForm::class,
       ],
       requirements: [
-        '_permission' => 'administer site configuration',
+        '_permission' => 'app_portfolio.portfolio_settings.access',
       ],
       methods: ['GET', 'POST'],
     ));

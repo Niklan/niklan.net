@@ -1,0 +1,4 @@
+app_portfolio.portfolio_settings.access:
+  title: 'Access portfolio page settings'
+  description: 'Allows changing the portfolio page description.'
+  restrict access: true

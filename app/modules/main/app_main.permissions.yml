@@ -1,0 +1,24 @@
+app_main.home_settings.access:
+  title: 'Access home page settings'
+  description: 'Allows changing the home page heading, description and promo cards.'
+  restrict access: true
+
+app_main.about_settings.access:
+  title: 'Access about page settings'
+  description: 'Allows changing the about page content, photo and facts.'
+  restrict access: true
+
+app_main.services_settings.access:
+  title: 'Access services page settings'
+  description: 'Allows changing the services page content and hourly rate.'
+  restrict access: true
+
+app_main.support_settings.access:
+  title: 'Access support page settings'
+  description: 'Allows changing the support page content and donation link.'
+  restrict access: true
+
+app_main.contact_settings.access:
+  title: 'Access contact page settings'
+  description: 'Allows changing the contact page content and contact details.'
+  restrict access: true
