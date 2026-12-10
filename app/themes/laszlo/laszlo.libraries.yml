@@ -63,3 +63,8 @@ top-bar:
   css:
     theme:
       assets/css/03-component/theme/top-bar.css: { }
+
+admin-toolbar:
+  css:
+    theme:
+      assets/css/03-component/theme/admin-toolbar.css: { }

@@ -82,6 +82,6 @@ module:
   pathauto: 1
   views: 10
 theme:
-  claro: 0
   stable9: 0
   laszlo: 0
+  default_admin: 0

@@ -1,0 +1,174 @@
+/**
+ * Core's Navigation chrome (the sidebar and the top bar) paints itself from
+ * the `--drupal-admin-color-*` palette, and every fallback in
+ * `modules/navigation/css/base/variables.css` is a hardcoded light value —
+ * none of them go through `light-dark()` or a theme token. So the sidebar
+ * stayed white on the dark scheme: nothing in core reacts to `color-scheme`.
+ *
+ * Core declares that palette as a public hook ("the Navigation public theme
+ * layer"), so replacing the variables is enough — core's component CSS is not
+ * forked. The light half repeats core's own fallbacks to keep the light
+ * scheme pixel-identical; the dark half maps onto this theme's neutral
+ * surfaces and its primary blue. `light-dark()` resolves against the
+ * `color-scheme` inherited from `<html>` (see 00-setting/color-scheme.css), so
+ * the chrome follows both the OS preference and the footer toggle.
+ *
+ * Deliberately NOT wrapped in `@layer`: core's Navigation CSS is unlayered,
+ * and unlayered declarations beat every layer regardless of order. The
+ * `:is(#extra-specificity-hack, …)` wrapper matches core's own trick and
+ * outranks its `[data-drupal-admin-styles]` selector, so the palette wins no
+ * matter which file loads last.
+ */
+:is(#extra-specificity-hack, [data-drupal-admin-styles]) {
+  /* Surfaces and interaction states, from the panel upwards. The panel uses
+   * the same surface as the article body, so the sidebar reads as one layer
+   * with the content; the hairline between them (gray-100) keeps the edge. */
+  --drupal-admin-color-white: light-dark(
+    #fff,
+    var(--color-surface-container-lowest)
+  );
+  --drupal-admin-color-gray-020: light-dark(#f8f9fc, rgb(32 32 32));
+  --drupal-admin-color-gray-050: light-dark(#f3f5f9, rgb(38 38 38));
+  --drupal-admin-color-gray-070: light-dark(#e3e9f2, rgb(48 48 48));
+  --drupal-admin-color-gray-100: light-dark(#d8dfea, rgb(44 44 44));
+  --drupal-admin-color-gray-200: light-dark(#cfd4dd, rgb(52 52 52));
+  --drupal-admin-color-gray-300: light-dark(#b8c1d0, rgb(96 96 96));
+  --drupal-admin-color-gray-400: light-dark(#a2acbe, rgb(122 122 122));
+  --drupal-admin-color-gray-500: light-dark(#8590a3, rgb(150 150 150));
+  --drupal-admin-color-gray-600: light-dark(#798291, rgb(172 172 172));
+  --drupal-admin-color-gray-700: light-dark(#6d7583, rgb(192 192 192));
+  --drupal-admin-color-gray-800: light-dark(#4f5661, rgb(212 212 212));
+  --drupal-admin-color-gray-900: light-dark(#323946, rgb(232 232 232));
+  --drupal-admin-color-gray-950: light-dark(#1f242d, rgb(242 242 242));
+  --drupal-admin-color-gray-990: light-dark(#13161a, rgb(250 250 250));
+
+  /* Links, tints and focus outlines read as the theme's primary blue. */
+  --drupal-admin-color-blue-070: light-dark(#dbe8ff, rgb(9 31 82));
+  --drupal-admin-color-blue-100: light-dark(#ccdfff, rgb(14 38 98));
+  --drupal-admin-color-blue-200: light-dark(#94bbff, rgb(24 58 140));
+  --drupal-admin-color-blue-300: light-dark(#669eff, rgb(77 141 255));
+  --drupal-admin-color-blue-400: light-dark(#347efe, rgb(95 155 255));
+  --drupal-admin-color-blue-450: light-dark(#015efe, rgb(112 168 255));
+  --drupal-admin-color-blue-500: light-dark(#004bcc, rgb(128 178 255));
+  --drupal-admin-color-blue-600: light-dark(#0041b1, rgb(144 188 255));
+  --drupal-admin-color-blue-650: light-dark(#00389a, rgb(158 196 255));
+  --drupal-admin-color-blue-700: light-dark(#002566, rgb(176 208 255));
+  --drupal-admin-color-blue-800: light-dark(#001333, rgb(206 226 255));
+
+  /* Status colors only get the "dark surface" treatment: the light values
+   * stay core's, the dark ones are lifted just enough to keep contrast. */
+  --drupal-admin-color-orange-020: light-dark(#fff7e0, rgb(58 47 18));
+  --drupal-admin-color-orange-050: light-dark(#ffefc2, rgb(67 54 26));
+  --drupal-admin-color-orange-070: light-dark(#ffe499, rgb(75 60 31));
+  --drupal-admin-color-orange-100: light-dark(#fdd568, rgb(255 210 122));
+  --drupal-admin-color-orange-200: light-dark(#ffc629, rgb(255 207 77));
+  --drupal-admin-color-orange-300: light-dark(#f5b400, rgb(255 184 77));
+  --drupal-admin-color-red-020: light-dark(#ffe5e0, rgb(58 28 28));
+  --drupal-admin-color-red-050: light-dark(#ffccc2, rgb(74 34 34));
+  --drupal-admin-color-red-070: light-dark(#fa9, rgb(255 138 128));
+  --drupal-admin-color-red-100: light-dark(#fd8168, rgb(255 154 138));
+  --drupal-admin-color-red-200: light-dark(#ff4d29, rgb(255 107 90));
+  --drupal-admin-color-red-300: light-dark(#ff2b00, rgb(255 92 107));
+  --drupal-admin-color-red-400: light-dark(#e52600, rgb(255 107 122));
+  --drupal-admin-color-red-500: light-dark(#c22000, rgb(255 138 138));
+  --drupal-admin-color-red-600: light-dark(#991a00, rgb(255 161 153));
+  --drupal-admin-color-green-020: light-dark(#ccffe7, rgb(22 48 28));
+  --drupal-admin-color-green-050: light-dark(#9cfccf, rgb(28 58 36));
+  --drupal-admin-color-green-070: light-dark(#3df59f, rgb(125 219 147));
+  --drupal-admin-color-green-100: light-dark(#2ce890, rgb(142 228 162));
+  --drupal-admin-color-green-200: light-dark(#18dc81, rgb(158 235 176));
+  --drupal-admin-color-green-300: light-dark(#00cc6d, rgb(174 242 190));
+  --drupal-admin-color-green-400: light-dark(#009952, rgb(110 231 168));
+  --drupal-admin-color-green-500: light-dark(#008044, rgb(143 233 184));
+  --drupal-admin-color-green-600: light-dark(#005c31, rgb(176 240 202));
+  --drupal-admin-color-focus: light-dark(#009952, rgb(110 231 168));
+
+  /* Core declares this one inline without a public hook; left at its light
+   * value it would paint a near-white popover under light text. */
+  --admin-toolbar-color-expanded: light-dark(
+    rgb(231 234 243 / 0.5),
+    rgb(32 32 32 / 0.95)
+  );
+}
+
+/**
+ * Core ships the page-title glyphs (entity, file, warning, error) with a
+ * hardcoded black `fill="#000000"` on the <svg>, which is invisible on the
+ * dark chrome. The paths carry no fill of their own, so one inherited
+ * declaration on the <svg> is enough.
+ */
+[data-drupal-admin-styles] .toolbar-title__icon {
+  fill: currentColor;
+}
+
+/**
+ * Three spots in the chrome bypass the palette with literal `white` / a
+ * literal border color, so overriding the variables alone leaves them
+ * light: the mobile burger strip, the user-menu dropdown and its item
+ * separators. Same selector shape as core's rules, so these win on order.
+ */
+:is(
+    #extra-specificity-hack,
+    [data-drupal-admin-styles]
+  ).admin-toolbar-control-bar {
+  background-color: var(--admin-toolbar-color-white);
+}
+
+:is(#extra-specificity-hack, [data-drupal-admin-styles])
+  .toolbar-dropdown__menu {
+  /* With the panel sharing the page surface, a floating menu over the content
+   * has no shadow to lean on in the dark scheme (black-on-black), so it gets a
+   * hairline of its own there. The light scheme keeps core's transparent one. */
+  border-color: light-dark(transparent, var(--admin-toolbar-color-gray-200));
+  background: var(--admin-toolbar-color-white);
+}
+
+:is(#extra-specificity-hack, [data-drupal-admin-styles])
+  .toolbar-popover__wrapper {
+  /* Same reasoning as the dropdown: the flyout shares the page surface in the
+   * dark scheme and needs an edge to read as a separate layer. */
+  border-color: light-dark(transparent, var(--admin-toolbar-color-gray-200));
+}
+
+:is(#extra-specificity-hack, [data-drupal-admin-styles])
+  .toolbar-dropdown__item
+  + .toolbar-dropdown__item {
+  border-top-color: var(--admin-toolbar-color-gray-100);
+}
+
+/**
+ * Counter pill of a navigation item, rendered by this theme's
+ * navigation-menu.html.twig override from the `badge` variable that
+ * app_comment's PreprocessNavigationMenu sets. Collapsed sidebar: a small
+ * pill pinned to the icon's corner. Expanded: inline at the end of the row.
+ */
+:is(#extra-specificity-hack, [data-drupal-admin-styles])
+  .toolbar-button:has(.navigation-menu__badge) {
+  position: relative;
+}
+
+:is(#extra-specificity-hack, [data-drupal-admin-styles])
+  .navigation-menu__badge {
+  position: absolute;
+  padding: 0 0.25rem;
+  text-align: center;
+  color: var(--color-on-primary-solid);
+  border-radius: 1rem;
+  background-color: var(--color-primary-solid);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  inset-block-start: 0.125rem;
+  inset-inline-end: 0.125rem;
+  min-inline-size: 1rem;
+  font-variation-settings: "wght" 700;
+}
+
+[data-admin-toolbar="expanded"]
+  :is(#extra-specificity-hack, [data-drupal-admin-styles])
+  .navigation-menu__badge {
+  position: static;
+  margin-inline-start: auto;
+  padding: 0 0.5rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}

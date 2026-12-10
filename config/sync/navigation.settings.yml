@@ -1,5 +1,5 @@
 logo:
-  provider: default
+  provider: hide
   path: ''
   max:
     filesize: 1048576
