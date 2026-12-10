@@ -22,36 +22,40 @@
     );
     --_toc-shadow: 0 12px 32px light-dark(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.5));
 
+    /* The bar itself stays transparent: it only gains the floating pill skin
+     * once it sticks to the viewport top, so the article text is not capped by
+     * another strip before the reader scrolls. */
+    --_toc-bar-color: var(--color-on-surface);
+    --_toc-bar-muted: var(--color-on-surface-variant);
+
     position: sticky;
     z-index: 20;
     top: 0;
     order: -1;
     box-sizing: border-box;
     width: calc(100% + var(--_toc-gutter) * 2);
-    /* The gutter matches the article pane padding, so cancelling it pulls the
-     * bar flush with the header. The bar's own padding is then the only spacing
-     * around the toggle, the same above and below. */
-    margin-top: calc(var(--_toc-gutter) * -1);
+    /* The row no longer carries a strip of its own, so it is spaced like any
+     * other block of the pane: the same gap above (pane padding plus this
+     * margin) as the pane gap below it. */
+    margin-top: calc(var(--spacing-6) - var(--_toc-gutter));
     margin-inline: calc(var(--_toc-gutter) * -1);
-    padding: var(--spacing-2) var(--_toc-gutter);
-    border-bottom: 1px solid
-      color-mix(in sRGB, var(--color-outline-variant), transparent 50%);
-    background: light-dark(
-      color-mix(
-        in sRGB,
-        var(--color-surface-container-lowest) 92%,
-        transparent
-      ),
-      color-mix(in sRGB, var(--color-surface-container) 88%, transparent)
-    );
-    backdrop-filter: saturate(140%) blur(16px);
+    padding: 0 var(--_toc-gutter);
   }
 
   .toc__bar {
     position: relative;
     display: flex;
     align-items: center;
+    box-sizing: border-box;
     width: 100%;
+    padding: 0;
+    transition:
+      padding 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+    border: 1px solid transparent;
+    border-radius: var(--spacing-16);
     gap: var(--spacing-3);
   }
 
@@ -59,34 +63,21 @@
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
-    padding: var(--spacing-2) var(--spacing-4);
+    padding: var(--spacing-3) 0;
     cursor: pointer;
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease,
-      background-color 0.15s ease;
-    color: var(--color-on-surface);
-    border: 1px solid
-      color-mix(in sRGB, var(--color-outline-variant), transparent 25%);
-    border-radius: var(--spacing-3);
-    background: light-dark(
-      var(--color-surface-container-lowest),
-      var(--color-surface-container)
-    );
+    transition: color 0.15s ease;
+    color: var(--_toc-bar-muted);
+    border: 0;
+    background: transparent;
     font: var(--typography-label-large);
     gap: var(--spacing-2);
 
     &:hover {
-      border-color: var(--color-outline);
-      background: light-dark(
-        var(--color-surface-container-low),
-        var(--color-surface-container-high)
-      );
+      color: var(--_toc-bar-color);
     }
 
     &[aria-expanded="true"] {
       color: var(--color-primary-text);
-      border-color: color-mix(in sRGB, var(--color-primary) 65%, transparent);
     }
   }
 
@@ -109,8 +100,8 @@
     min-width: 0;
     white-space: nowrap;
     text-overflow: ellipsis;
-    color: var(--color-on-surface);
-    font: var(--typography-body-medium);
+    color: var(--_toc-bar-color);
+    font: var(--typography-label-large);
   }
 
   .toc__panel {
@@ -125,16 +116,15 @@
     );
 
     position: absolute;
-    top: calc(100% + 1px);
-    right: 0;
-    left: 0;
+    top: calc(100% + var(--spacing-1));
+    right: var(--_toc-gutter);
+    left: var(--_toc-gutter);
     overflow: hidden;
     box-sizing: border-box;
     max-height: var(--_toc-mobile-panel-max-height);
     border: 1px solid
       color-mix(in sRGB, var(--color-outline-variant), transparent 40%);
-    border-top: 0;
-    border-radius: 0 0 var(--spacing-4) var(--spacing-4);
+    border-radius: var(--spacing-4);
     background: light-dark(
       var(--color-surface-container-lowest),
       var(--color-surface-container-high)
@@ -146,7 +136,7 @@
     overflow-y: auto;
     box-sizing: border-box;
     max-height: calc(var(--_toc-mobile-panel-max-height) - 1px);
-    padding: var(--spacing-2) var(--_toc-gutter);
+    padding: var(--spacing-2);
     overscroll-behavior: contain;
     scrollbar-width: thin;
   }
@@ -416,6 +406,43 @@
      * scroll. An invisible sticky bar still occupies its own height, so hiding
      * it until it stuck opened a phantom gap between the header and the text. */
 
+    .toc {
+      top: var(--spacing-2);
+    }
+
+    /* Once stuck, the bar borrows the skin of the mobile main navigation: the
+     * same translucent fill, blur and hairline border, but lower and wider, so
+     * it reads as a secondary bar rather than a second navigation. */
+    .toc.is-stuck {
+      --_toc-bar-color: light-dark(
+        var(--color-on-primary-solid),
+        var(--color-on-surface)
+      );
+      --_toc-bar-muted: light-dark(
+        color-mix(in sRGB, var(--color-on-primary-solid) 80%, transparent),
+        var(--color-on-surface-variant)
+      );
+    }
+
+    .toc.is-stuck .toc__bar {
+      padding-inline: var(--spacing-4);
+      border-color: light-dark(
+        color-mix(in sRGB, var(--color-on-primary) 22%, transparent),
+        color-mix(in sRGB, var(--color-outline-variant), transparent 50%)
+      );
+      background: light-dark(
+        color-mix(in sRGB, var(--color-primary-solid) 92%, transparent),
+        color-mix(in sRGB, var(--color-surface-container-high) 84%, transparent)
+      );
+      box-shadow: 0 4px 14px rgb(17 17 26 / 0.14);
+      backdrop-filter: saturate(140%) blur(24px);
+    }
+
+    .toc.is-stuck .toc__toggle:hover,
+    .toc.is-stuck .toc__toggle[aria-expanded="true"] {
+      color: var(--_toc-bar-color);
+    }
+
     /* The sticky bar sits at the top; keep the target heading below it. */
     .article__content.prose :is(h1, h2, h3, h4, h5, h6)[id] {
       scroll-margin-top: calc(var(--spacing-16) + var(--spacing-2));
@@ -430,9 +457,6 @@
       width: var(--spacing-12);
       margin: 0;
       padding: 0;
-      border-bottom: 0;
-      background: transparent;
-      backdrop-filter: none;
     }
 
     .toc__bar {
