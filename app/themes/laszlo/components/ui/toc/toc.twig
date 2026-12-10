@@ -1,5 +1,6 @@
 {% do attributes.setAttribute('x-data', 'TableOfContents') %}
 {% do attributes.setAttribute('style', '--_toc-rail-count: ' ~ toc_links|length) %}
+{% do attributes.setAttribute(':class', "{ 'is-stuck': isStuck }") %}
 <div{{ attributes.addClass('toc') }}>
   <div class="toc__rail-wrap"
        :class="{ 'is-open': isRailOpen }"

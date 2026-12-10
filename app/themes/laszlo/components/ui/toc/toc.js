@@ -40,6 +40,10 @@
 
       active: null,
 
+      isStuck: false,
+
+      stickyTop: 0,
+
       links: [],
 
       isScrollTicking: false,
@@ -56,6 +60,7 @@
 
       init() {
         this.links = [...this.$el.querySelectorAll('[data-toc-target]')];
+        this.updateStickyTop();
         this.updateActive();
         this.$nextTick(() => this.updateRailPanelScrollable());
 
@@ -85,6 +90,7 @@
       },
 
       handleResize() {
+        this.updateStickyTop();
         this.handleScroll();
         this.updateRailPanelScrollable();
 
@@ -144,6 +150,16 @@
           window.clearTimeout(this.railCloseTimer);
           this.railCloseTimer = null;
         }
+      },
+
+      updateStuck() {
+        this.isStuck =
+          window.innerWidth < 1200 &&
+          this.$el.getBoundingClientRect().top - this.stickyTop <= 0.5;
+      },
+
+      updateStickyTop() {
+        this.stickyTop = parseFloat(window.getComputedStyle(this.$el).top) || 0;
       },
 
       updateRailPanelScrollable() {
@@ -206,6 +222,8 @@
       },
 
       updateActive() {
+        this.updateStuck();
+
         // The bar sticks to the viewport top and leaves it only at the end of
         // the article, so the panel is closed once the bar has scrolled away.
         // Checking the bar's position instead of its stuck state keeps the panel
