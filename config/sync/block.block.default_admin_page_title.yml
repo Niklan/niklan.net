@@ -1,13 +1,13 @@
-uuid: 9eb5eee3-9d5a-40f7-89c7-56b23f432e42
+uuid: c64c60ae-2d22-4e5b-8b39-e8dc6466f101
 langcode: ru
 status: true
 dependencies:
   theme:
-    - claro
+    - default_admin
 _core:
-  default_config_hash: gfXKmThltk6eewwrjAEaxVPxzPEVHV1UfNjjOUQ5A7g
-id: claro_page_title
-theme: claro
+  default_config_hash: CaTkocqIGci5JCxUVHC6mwT3he3MSfhVvucVivgebdI
+id: default_admin_page_title
+theme: default_admin
 region: header
 weight: -30
 provider: null

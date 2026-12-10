@@ -1,0 +1,10 @@
+app_comment.comments:
+  title: 'Comments'
+  description: 'Moderate comments waiting for approval.'
+  menu_name: content
+  route_name: comment.admin_approval
+  weight: 1
+  options:
+    icon:
+      pack_id: app_comment
+      icon_id: comments

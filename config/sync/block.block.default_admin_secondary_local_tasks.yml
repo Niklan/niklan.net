@@ -1,13 +1,13 @@
-uuid: 61425f55-b02c-4398-98a1-565809d438f3
+uuid: c6025887-6852-41df-aedd-3b0d5763bf9d
 langcode: ru
 status: true
 dependencies:
   theme:
-    - claro
+    - default_admin
 _core:
-  default_config_hash: D_hUB_AW2IvKbVo3lVG-B2KfTsX6xJ-CxfOcRYUnL3E
-id: claro_secondary_local_tasks
-theme: claro
+  default_config_hash: o2qka7Q_RI0cctlckjSI9br-3K_wZjjq59_0Vgq3c8g
+id: default_admin_secondary_local_tasks
+theme: default_admin
 region: pre_content
 weight: 0
 provider: null

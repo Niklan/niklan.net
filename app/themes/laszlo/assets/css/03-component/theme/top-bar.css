@@ -10,7 +10,9 @@
  * still visibly scrolls with the page, so `fixed` is not usable as-is.
  */
 :is(#extra-specificity-hack, [data-drupal-admin-styles]).top-bar {
-  border-bottom: 1px solid var(--color-outline-variant);
+  /* Same hairline as the sidebar's own edge: the palette's gray-100, so the
+   * two separators cannot drift apart when the palette changes. */
+  border-bottom: 1px solid var(--admin-toolbar-color-gray-100);
   box-shadow: none;
 
   @media (min-width: 64rem) {

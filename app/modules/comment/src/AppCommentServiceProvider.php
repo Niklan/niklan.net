@@ -6,6 +6,7 @@ namespace Drupal\app_comment;
 
 use Drupal\app_comment\Comment\Controller\CommentReply;
 use Drupal\app_comment\Comment\EventSubscriber\RouteAlter;
+use Drupal\app_comment\Comment\UnapprovedComments;
 use Drupal\Core\DependencyInjection\ContainerBuilder;
 use Drupal\Core\DependencyInjection\ServiceProviderInterface;
 
@@ -20,6 +21,7 @@ final readonly class AppCommentServiceProvider implements ServiceProviderInterfa
 
     $autowire(RouteAlter::class);
     $autowire(CommentReply::class);
+    $autowire(UnapprovedComments::class);
   }
 
 }

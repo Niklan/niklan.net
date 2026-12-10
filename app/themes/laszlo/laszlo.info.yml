@@ -28,3 +28,7 @@ libraries-extend:
   core/drupal.message: false
   navigation/internal.navigation:
     - laszlo/top-bar
+  # Only the navigation layout renders the `.admin-toolbar` markup, so the
+  # dark palette for it must not ship with every page.
+  navigation/navigation.layout:
+    - laszlo/admin-toolbar
